@@ -1,0 +1,19 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="site-status-shell">
+  <main class="site-status-card" aria-labelledby="status-heading">
+    <p class="site-kicker">404 · NOT FOUND</p>
+    <h1 id="status-heading" class="site-status-title">Page Not Found</h1>
+    <p class="site-status-copy">The path <code class="site-code"><%= path %></code> does not exist in <%= typeof platformName !== 'undefined' ? platformName : 'HF Studio' %>.</p>
+    <div class="site-status-actions">
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <a class="site-btn site-btn--primary" href="/files/recent">Return to Workspace</a>
+      <% } else { %>
+        <a class="site-btn site-btn--primary" href="/">Return to HF Studio</a>
+        <a class="site-btn site-btn--secondary" href="/login">Sign In</a>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../layouts/foot') %>

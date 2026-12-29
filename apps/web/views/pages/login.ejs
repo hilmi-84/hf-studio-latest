@@ -1,0 +1,79 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="auth-shell">
+  <header class="auth-topbar">
+    <a class="site-brand" href="/">
+      <img class="site-brand-mark" src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png" alt="HF Frame mark" />
+      <span>HF Frame</span>
+    </a>
+    <a class="site-btn site-btn--ghost site-btn--sm" href="/">Back to Home</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <p class="site-kicker">WORKSPACE SIGN IN</p>
+      <h1 id="login-heading" class="auth-title">Sign in to HF Frame</h1>
+      <p class="auth-subtitle">Enter the username or email assigned by your administrator.</p>
+
+      <% if (!adminExists) { %>
+        <div class="site-alert site-alert--warning" role="status">
+          No administrator account exists yet. <a href="/setup"><strong>Complete initial administrator setup</strong></a> first.
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form class="site-form" method="POST" action="/login" data-auth-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="next" value="<%= nextUrl %>" />
+
+        <div class="site-field">
+          <label class="site-label" for="login-identifier">Username or Email</label>
+          <input
+            id="login-identifier"
+            class="site-input"
+            type="text"
+            name="identifier"
+            value="<%= identifier %>"
+            autocomplete="username"
+            required
+            autofocus
+          />
+        </div>
+
+        <div class="site-field">
+          <label class="site-label" for="login-password">Password</label>
+          <div class="site-input-group">
+            <input
+              id="login-password"
+              class="site-input"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="site-input-toggle"
+              data-toggle-password="login-password"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="site-btn site-btn--primary site-btn--lg" data-submit-btn>
+          Sign In
+        </button>
+      </form>
+
+      <p class="auth-footer-note">
+        Access is managed by your HF Frame server administrator. Need an account or password reset? Contact your administrator.
+      </p>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/auth.js"></script>
+<%- include('../layouts/foot') %>

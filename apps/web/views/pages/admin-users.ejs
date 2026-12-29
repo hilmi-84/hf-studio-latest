@@ -1,0 +1,95 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/admin">Admin Console</a>
+          <span>/</span>
+          <span>Users</span>
+        </nav>
+        <h1 class="ws-page-title">User Accounts</h1>
+        <p class="ws-page-subtitle">Manage registered HF Studio accounts, roles, and access state.</p>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--primary" href="/admin/users/create">+ Create User</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <% if (notice === 'user-deleted') { %>
+        <div class="site-alert site-alert--success" role="status">User account deleted safely according to selected policy.</div>
+      <% } %>
+
+      <section class="admin-panel" aria-label="Registered users">
+        <form class="admin-filter-bar" method="GET" action="/admin/users">
+          <input
+            class="site-input"
+            type="search"
+            name="q"
+            value="<%= filters.search %>"
+            placeholder="Search username, email, name..."
+            aria-label="Search users"
+          />
+          <select class="site-select" name="role" aria-label="Filter by role">
+            <option value="all" <%= filters.role === 'all' ? 'selected' : '' %>>All roles</option>
+            <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admin</option>
+            <option value="user" <%= filters.role === 'user' ? 'selected' : '' %>>User</option>
+          </select>
+          <select class="site-select" name="status" aria-label="Filter by status">
+            <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All statuses</option>
+            <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+            <option value="disabled" <%= filters.status === 'disabled' ? 'selected' : '' %>>Disabled</option>
+          </select>
+          <button type="submit" class="site-btn site-btn--secondary">Filter</button>
+          <% if (filters.search || filters.role !== 'all' || filters.status !== 'all') { %>
+            <a class="site-btn site-btn--ghost" href="/admin/users">Reset</a>
+          <% } %>
+        </form>
+
+        <% if (usersList.length === 0) { %>
+          <div class="ws-empty-state">
+            <h2 class="ws-empty-title">No matching accounts</h2>
+            <p class="ws-empty-copy">No accounts matched the current search or filter criteria.</p>
+          </div>
+        <% } else { %>
+          <div class="admin-table-wrap">
+            <table class="site-table">
+              <thead>
+                <tr>
+                  <th>Display Name</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Projects</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% for (const u of usersList) { %>
+                  <tr>
+                    <td><strong><%= u.displayName %></strong></td>
+                    <td><code class="site-code">@<%= u.username %></code></td>
+                    <td><%= u.email %></td>
+                    <td><span class="status-tag <%= u.role === 'admin' ? 'status-tag--admin' : '' %>"><%= u.role %></span></td>
+                    <td><span class="status-tag <%= u.status === 'active' ? 'status-tag--active' : 'status-tag--disabled' %>"><%= u.status %></span></td>
+                    <td><%= u.projectCount %></td>
+                    <td>
+                      <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/users/<%= u.id %>">Manage</a>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</div>
+
+<%- include('../layouts/foot') %>

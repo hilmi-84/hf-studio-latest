@@ -1,0 +1,68 @@
+<%
+  const ddId = String(id || 'custom-dropdown');
+  const ddOptions = Array.isArray(options) ? options : [];
+  const initialVal = typeof selectedValue !== 'undefined' && selectedValue !== null
+    ? String(selectedValue)
+    : (ddOptions[0] ? String(ddOptions[0].value) : '');
+  const selectedOpt = ddOptions.find((opt) => String(opt.value) === initialVal) || ddOptions[0] || { value: '', label: 'Select...' };
+  const extraClass = typeof wrapperClass !== 'undefined' && wrapperClass ? wrapperClass : '';
+  const ddRole = typeof roleKey !== 'undefined' && roleKey ? roleKey : ddId;
+  const ddAriaLabel = typeof ariaLabel !== 'undefined' && ariaLabel ? ariaLabel : '';
+  const ddAriaLabelledBy = typeof ariaLabelledBy !== 'undefined' && ariaLabelledBy ? ariaLabelledBy : '';
+%>
+<div
+  id="<%= ddId %>"
+  class="hf-select hf-select--compact <%= extraClass %>"
+  data-component="custom-dropdown"
+  data-dropdown-key="<%= ddId %>"
+  data-dropdown-role="<%= ddRole %>"
+  data-value="<%= selectedOpt.value %>"
+>
+  <button
+    type="button"
+    id="<%= ddId %>-trigger"
+    class="hf-select-trigger"
+    data-custom-dropdown-trigger
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="<%= ddId %>-listbox"
+    aria-autocomplete="none"
+    <% if (ddAriaLabel) { %>aria-label="<%= ddAriaLabel %>"<% } %>
+    <% if (ddAriaLabelledBy) { %>aria-labelledby="<%= ddAriaLabelledBy %>"<% } %>
+  >
+    <span class="hf-select-value" data-custom-dropdown-value><%= selectedOpt.label %></span>
+    <svg class="dropdown-chevron-svg hf-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <div
+    id="<%= ddId %>-listbox"
+    class="hf-select-listbox hf-select-listbox--compact"
+    data-custom-dropdown-listbox
+    role="listbox"
+    <% if (ddAriaLabel) { %>aria-label="<%= ddAriaLabel %>"<% } %>
+    <% if (ddAriaLabelledBy) { %>aria-labelledby="<%= ddAriaLabelledBy %>"<% } %>
+    hidden
+  >
+    <% ddOptions.forEach((opt, idx) => { %>
+      <% const isSel = String(opt.value) === String(selectedOpt.value); %>
+      <% const isDis = Boolean(opt.disabled); %>
+      <div
+        id="<%= ddId %>-opt-<%= idx %>"
+        class="hf-select-option<%= isSel ? ' is-selected' : '' %><%= isDis ? ' is-disabled' : '' %>"
+        role="option"
+        data-value="<%= opt.value %>"
+        data-disabled="<%= isDis ? 'true' : 'false' %>"
+        aria-selected="<%= isSel ? 'true' : 'false' %>"
+        <% if (isDis) { %>aria-disabled="true"<% } %>
+      >
+        <span class="hf-select-option-label"><%= opt.label %></span>
+        <svg class="hf-select-option-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    <% }) %>
+  </div>
+</div>

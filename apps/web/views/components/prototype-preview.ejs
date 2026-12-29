@@ -1,0 +1,62 @@
+<div
+  class="proto-preview-overlay"
+  data-component="prototype-preview"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Interactive prototype preview"
+  hidden
+  aria-hidden="true"
+>
+  <header class="proto-preview-topbar">
+    <div class="proto-preview-left">
+      <span class="proto-preview-badge">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-play" /></svg>
+        <span>Prototype</span>
+      </span>
+      <select class="proto-preview-select" data-preview-flow-select aria-label="Select prototype flow"></select>
+      <span class="proto-preview-frame-name" data-preview-frame-name>—</span>
+    </div>
+
+    <div class="proto-preview-center">
+      <button type="button" class="proto-preview-btn" data-action="preview-back" title="Go back" aria-label="Go back" disabled>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-undo" /></svg>
+        <span>Back</span>
+      </button>
+      <button type="button" class="proto-preview-btn" data-action="preview-restart" title="Restart flow" aria-label="Restart flow">
+        <span>Restart</span>
+      </button>
+      <select class="proto-preview-select" data-preview-viewport-select aria-label="Preview viewport preset">
+        <option value="fit">Fit viewport</option>
+        <option value="desktop">Desktop (1440 × 900)</option>
+        <option value="tablet">Tablet (768 × 1024)</option>
+        <option value="mobile">Mobile (390 × 844)</option>
+      </select>
+    </div>
+
+    <div class="proto-preview-right">
+      <button type="button" class="proto-preview-btn is-close" data-action="preview-close" aria-label="Close prototype preview">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-close" /></svg>
+        <span>Close</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="proto-preview-stage" data-preview-stage>
+    <div class="proto-preview-device" data-preview-device data-viewport-preset="fit">
+      <div class="proto-preview-canvas-host" data-preview-canvas-host>
+        <canvas class="proto-preview-canvas is-current" data-preview-canvas-current></canvas>
+        <canvas class="proto-preview-canvas is-outgoing" data-preview-canvas-outgoing hidden></canvas>
+        <div class="proto-preview-overlay-scrim" data-preview-overlay-scrim hidden>
+          <div class="proto-preview-overlay-slot" data-preview-overlay-slot>
+            <canvas class="proto-preview-overlay-canvas" data-preview-overlay-canvas></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="proto-preview-empty" data-preview-empty hidden>
+      No frames available on this page to preview.
+    </div>
+  </main>
+
+  <div class="proto-preview-toast" data-preview-toast role="status" aria-live="polite" hidden></div>
+</div>

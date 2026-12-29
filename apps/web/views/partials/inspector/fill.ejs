@@ -1,0 +1,126 @@
+<div class="text-prop-stack">
+  <div class="fill-type-row">
+    <label class="prop-row-label" for="fill-type-select">Type</label>
+    <select id="fill-type-select" class="hf-fig-select fill-type-select" data-fill-type-select aria-label="Fill type">
+      <option value="SOLID">Solid</option>
+      <option value="GRADIENT_LINEAR">Linear Gradient</option>
+      <option value="GRADIENT_RADIAL">Radial Gradient</option>
+      <option value="IMAGE">Image</option>
+    </select>
+  </div>
+
+  <div data-solid-fill-controls>
+    <%- include('../../components/color-control', {
+      value: '#0D99FF',
+      swatchName: 'fill',
+      hexPropInput: 'fill-color',
+      hexPropField: 'fill',
+      ariaLabel: 'Pick fill color',
+      presets: ['#0D99FF', '#38B6FF', '#FFFFFF', '#1D2127', '#141619']
+    }) %>
+  </div>
+
+  <div class="gradient-controls-stack" data-gradient-controls hidden>
+    <div class="prop-grid-2" data-gradient-linear-row>
+      <div class="hf-fig-input-wrap" data-prop-wrap="gradient-angle">
+        <span class="hf-fig-input-prefix">Ang</span>
+        <input
+          type="number"
+          class="hf-fig-input"
+          step="1"
+          min="0"
+          max="360"
+          value="0"
+          data-gradient-angle-input
+          aria-label="Linear gradient angle in degrees"
+        />
+        <span class="hf-fig-input-suffix">°</span>
+      </div>
+      <button type="button" class="prop-action-btn" data-action="gradient-add-stop" aria-label="Add gradient color stop">+ Stop</button>
+    </div>
+
+    <div class="prop-grid-2" data-gradient-radial-row hidden>
+      <div class="hf-fig-input-wrap" data-prop-wrap="gradient-radius">
+        <span class="hf-fig-input-prefix">Rad</span>
+        <input
+          type="number"
+          class="hf-fig-input"
+          step="5"
+          min="5"
+          max="200"
+          value="50"
+          data-gradient-radius-input
+          aria-label="Radial gradient radius percentage"
+        />
+        <span class="hf-fig-input-suffix">%</span>
+      </div>
+      <button type="button" class="prop-action-btn" data-action="gradient-add-stop" aria-label="Add gradient color stop">+ Stop</button>
+    </div>
+
+    <div class="gradient-stops-list" data-gradient-stops role="list" aria-label="Gradient color stops"></div>
+    <p class="prop-helper-note" data-gradient-hint>Drag gradient handles on canvas to reposition.</p>
+  </div>
+
+  <div class="image-fill-controls-stack" data-image-fill-controls hidden>
+    <div class="fill-type-row">
+      <label class="prop-row-label" for="image-asset-select">Asset</label>
+      <select id="image-asset-select" class="hf-fig-select fill-type-select" data-image-asset-select aria-label="Image fill asset">
+        <option value="">Select image...</option>
+      </select>
+    </div>
+
+    <div class="image-upload-row">
+      <input
+        type="file"
+        class="visually-hidden-input"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml"
+        data-image-upload-input
+        aria-label="Upload image asset"
+      />
+      <button type="button" class="prop-action-btn" data-action="image-upload-trigger">Upload image</button>
+      <select class="hf-fig-select image-mode-select" data-image-scale-mode aria-label="Image scale mode">
+        <option value="FILL">Fill</option>
+        <option value="FIT">Fit</option>
+        <option value="CROP">Crop</option>
+        <option value="TILE">Tile</option>
+      </select>
+    </div>
+
+    <div class="prop-grid-3">
+      <div class="hf-fig-input-wrap">
+        <span class="hf-fig-input-prefix">S</span>
+        <input type="number" class="hf-fig-input" step="5" min="10" max="500" value="100" data-image-scale-input aria-label="Image scale percentage" />
+      </div>
+      <div class="hf-fig-input-wrap">
+        <span class="hf-fig-input-prefix">X</span>
+        <input type="number" class="hf-fig-input" step="1" min="-500" max="500" value="0" data-image-offset-x-input aria-label="Image horizontal offset" />
+      </div>
+      <div class="hf-fig-input-wrap">
+        <span class="hf-fig-input-prefix">Y</span>
+        <input type="number" class="hf-fig-input" step="1" min="-500" max="500" value="0" data-image-offset-y-input aria-label="Image vertical offset" />
+      </div>
+    </div>
+
+    <div class="image-crop-trigger-row">
+      <button type="button" class="prop-action-btn" data-action="image-crop-enter">Crop image</button>
+    </div>
+
+    <p class="prop-status-note" data-image-fill-status hidden role="status" aria-live="polite"></p>
+  </div>
+
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    min: '0',
+    max: '100',
+    prefix: 'Fill %',
+    value: '100',
+    suffix: '%',
+    dataPropInput: 'fill-opacity',
+    dataPropField: 'fillOpacity',
+    scrubHandle: 'fill-opacity',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to adjust Fill Opacity (Shift: 5×)',
+    ariaLabel: 'Fill opacity percentage'
+  }) %>
+</div>

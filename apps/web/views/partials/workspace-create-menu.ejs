@@ -1,0 +1,135 @@
+<%
+  const createProductOrder = ['frame', 'cut', 'deck', 'sketch', 'doc'];
+  const createProductMap = new Map(
+    (Array.isArray(safeStudioProducts) ? safeStudioProducts : []).map((p) => [p.id, p]),
+  );
+  const fallbackCreateProducts = {
+    frame: { id: 'frame', name: 'HF Frame', isAvailable: true, logoUrl: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png', logoAlt: 'HF Frame' },
+    cut: { id: 'cut', name: 'HF Cut', isAvailable: false, logoUrl: null, logoAlt: 'HF Cut' },
+    deck: { id: 'deck', name: 'HF Deck', isAvailable: false, logoUrl: null, logoAlt: 'HF Deck' },
+    sketch: { id: 'sketch', name: 'HF Sketch', isAvailable: false, logoUrl: null, logoAlt: 'HF Sketch' },
+    doc: { id: 'doc', name: 'HF Doc', isAvailable: false, logoUrl: null, logoAlt: 'HF Doc' },
+  };
+  const orderedCreateProducts = createProductOrder
+    .map((pid) => createProductMap.get(pid) || fallbackCreateProducts[pid])
+    .filter(Boolean);
+%>
+<div
+  class="menu-anchor ws-create-dropdown"
+  data-component="dropdown"
+  data-dropdown-id="workspace-create"
+  data-dropdown-align="right"
+>
+  <button
+    type="button"
+    class="site-btn site-btn--primary ws-create-trigger"
+    data-menu-trigger="workspace-create"
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-controls="dropdown-menu-workspace-create"
+    aria-label="Create new project or folder"
+  >
+    <svg class="ws-create-trigger-plus" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <span class="ws-create-trigger-label">Create</span>
+    <svg class="dropdown-chevron-svg ws-create-trigger-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <div
+    id="dropdown-menu-workspace-create"
+    class="dropdown-menu is-right dropdown-menu--create"
+    data-dropdown-menu="workspace-create"
+    role="menu"
+    aria-label="Create menu"
+    hidden
+  >
+    <% for (const prod of orderedCreateProducts) { %>
+      <% if (prod.isAvailable) { %>
+        <form class="menu-item-form ws-menu-form" method="POST" action="/files/new" data-single-submit-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="title" value="Untitled" />
+          <input type="hidden" name="product" value="<%= prod.id %>" />
+          <input type="hidden" name="folderId" value="<%= activeFolder ? activeFolder.id : '' %>" />
+          <input type="hidden" name="idempotencyKey" value="" data-idempotency-input />
+          <button
+            type="submit"
+            class="menu-item ws-create-item"
+            role="menuitem"
+            data-create-product="<%= prod.id %>"
+            data-submit-btn
+          >
+            <span class="ws-create-item-main">
+              <% if (prod.logoUrl) { %>
+                <img
+                  class="ws-create-item-emblem"
+                  src="<%= prod.logoUrl %>"
+                  alt=""
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                />
+              <% } %>
+              <span class="ws-create-item-label" data-submit-label><%= prod.name %></span>
+            </span>
+          </button>
+        </form>
+      <% } else { %>
+        <button
+          type="button"
+          class="menu-item ws-create-item is-disabled"
+          role="menuitem"
+          disabled
+          aria-disabled="true"
+          data-create-product="<%= prod.id %>"
+        >
+          <span class="ws-create-item-main">
+            <% if (prod.id === 'cut') { %>
+              <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="10" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5 3v10M11 3v10M2 6.5h3M11 6.5h3M2 9.5h3M11 9.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+            <% } else if (prod.id === 'deck') { %>
+              <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 11.25V14M5.25 14h5.5M5.25 6.25h5.5M5.25 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+            <% } else if (prod.id === 'sketch') { %>
+              <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10.75 2.75l2.5 2.5L6.5 12l-3.5.75L3.75 9.25l7-6.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                <path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              </svg>
+            <% } else { %>
+              <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 2.25h5.5L12.75 5.5v8.25A1 1 0 0 1 11.75 14.75H4a1 1 0 0 1-1-1V3.25a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                <path d="M9.25 2.25v3.5h3.5M5.5 8.5h5M5.5 11h3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            <% } %>
+            <span class="ws-create-item-label"><%= prod.name %></span>
+          </span>
+          <span class="ws-create-item-soon">Coming Soon</span>
+        </button>
+      <% } %>
+    <% } %>
+
+    <div class="menu-separator" role="separator"></div>
+
+    <button
+      type="button"
+      class="menu-item ws-create-item"
+      role="menuitem"
+      data-menu-action="create-folder"
+      data-open-modal="create-folder"
+      data-parent-id="<%= activeFolder ? activeFolder.id : '' %>"
+    >
+      <span class="ws-create-item-main">
+        <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4.25A1.25 1.25 0 0 1 3.25 3h2.8a1.25 1.25 0 0 1 .88.37l.94.93h4.88A1.25 1.25 0 0 1 14 5.55v6.2A1.25 1.25 0 0 1 12.75 13h-9.5A1.25 1.25 0 0 1 2 11.75v-7.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+        </svg>
+        <span class="ws-create-item-label">Folder</span>
+      </span>
+    </button>
+  </div>
+</div>

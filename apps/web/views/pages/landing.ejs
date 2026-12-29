@@ -1,0 +1,882 @@
+<%- include('../layouts/head', {
+  title,
+  metaDescription,
+  ogSiteName: 'HF Studio',
+  brandImage: '/assets/hf-studio-logo.png',
+  structuredDataJson,
+  isLanding: true,
+  allowLandingFragments: true,
+}) %>
+
+<%
+  const copyrightYear = typeof currentYear === 'number' ? currentYear : new Date().getFullYear();
+  const primaryHref = '/login';
+  const primaryLabel = 'Get Started';
+%>
+
+<div class="lp-page" data-stage="STAGE-14.3">
+  <a class="lp-skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="lp-header" role="banner">
+    <div class="lp-header-inner">
+      <a class="lp-brand" href="/">
+        <img
+          class="lp-brand-mark"
+          src="/assets/hf-studio-logo.png"
+          alt="HF Studio"
+          width="24"
+          height="24"
+        />
+        <span class="lp-brand-text">HF Studio</span>
+      </a>
+
+      <nav class="lp-nav" aria-label="Primary navigation">
+        <a class="lp-nav-link" href="#showcase">Showcase</a>
+        <a class="lp-nav-link" href="#capabilities">Capabilities</a>
+        <a class="lp-nav-link" href="#workflow">Workflow</a>
+        <a class="lp-nav-link" href="#architecture">Architecture</a>
+      </nav>
+
+      <div class="lp-header-actions">
+        <a class="lp-btn lp-btn--secondary lp-btn--sm" href="/demo/frame">Live Demo</a>
+        <a class="lp-btn lp-btn--primary lp-btn--sm" href="/login">Log In</a>
+      </div>
+
+      <button
+        type="button"
+        class="lp-menu-toggle"
+        data-lp-menu-toggle
+        aria-expanded="false"
+        aria-controls="lp-mobile-drawer"
+        aria-label="Open navigation menu"
+      >
+        <svg class="lp-menu-icon lp-menu-icon--open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
+        <svg class="lp-menu-icon lp-menu-icon--close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="lp-mobile-drawer" class="lp-mobile-drawer" data-lp-mobile-drawer hidden>
+      <nav class="lp-mobile-nav" aria-label="Mobile navigation">
+        <a class="lp-mobile-link" href="#showcase">Showcase</a>
+        <a class="lp-mobile-link" href="#capabilities">Capabilities</a>
+        <a class="lp-mobile-link" href="#workflow">Workflow</a>
+        <a class="lp-mobile-link" href="#architecture">Architecture</a>
+      </nav>
+      <div class="lp-mobile-actions">
+        <a class="lp-btn lp-btn--secondary" href="/demo/frame">Live Demo</a>
+        <a class="lp-btn lp-btn--primary" href="/login">Log In</a>
+        <% if (!adminExists) { %>
+          <a class="lp-btn lp-btn--secondary" href="/setup">Initial Setup</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="lp-main">
+    <!-- 1. Hero: Editorial header + simplified HF Frame workspace preview -->
+    <section class="lp-hero" aria-labelledby="hero-heading">
+      <div class="lp-container">
+        <div class="lp-hero-grid">
+          <div class="lp-hero-headline-col">
+            <h1 id="hero-heading" class="lp-hero-title">
+              A creative workspace built for vector and interface design.
+            </h1>
+          </div>
+          <div class="lp-hero-copy-col">
+            <p class="lp-hero-subtitle">
+              HF Studio brings focused creative software into one self-hosted workspace. HF Frame is its first available application for multi-page layouts, canvas drawing, and layer management.
+            </p>
+            <div class="lp-hero-cta">
+              <a class="lp-btn lp-btn--primary" href="<%= primaryHref %>"><%= primaryLabel %></a>
+              <a class="lp-btn lp-btn--secondary" href="/demo/frame">Try Live Demo</a>
+              <a class="lp-btn lp-btn--secondary" href="#showcase">Explore HF Frame</a>
+            </div>
+            <p class="lp-hero-meta">
+              <span>HF Frame available now</span>
+              <span aria-hidden="true">·</span>
+              <span>HTML Canvas 2D</span>
+              <span aria-hidden="true">·</span>
+              <span>SQLite persistence</span>
+              <% if (!adminExists) { %>
+                <span aria-hidden="true">·</span>
+                <a class="lp-inline-link" href="/setup">Run initial setup</a>
+              <% } %>
+            </p>
+          </div>
+        </div>
+
+        <figure class="lp-studio-frame" aria-label="Simplified diagram of the HF Frame editor layout">
+          <div class="lp-studio-window" aria-hidden="true">
+            <div class="lp-studio-topbar">
+              <div class="lp-studio-top-left">
+                <span class="lp-studio-brand">
+                  <img src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png" alt="" width="16" height="16" />
+                  <span>HF Frame</span>
+                </span>
+                <span class="lp-studio-sep">/</span>
+                <span class="lp-studio-doc">Content</span>
+              </div>
+              <div class="lp-studio-top-right">
+                <span class="lp-studio-saved">Saved · r1</span>
+                <span class="lp-studio-zoom">100%</span>
+              </div>
+            </div>
+
+            <div class="lp-studio-body">
+              <div class="lp-studio-sidebar">
+                <div class="lp-studio-panel-block">
+                  <div class="lp-studio-block-label">
+                    <span>Pages</span>
+                    <span>2</span>
+                  </div>
+                  <div class="lp-studio-row is-active">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2.5h5.2L12 5.3v8.2H4v-11z"/></svg>
+                    <span>Page 1</span>
+                  </div>
+                  <div class="lp-studio-row">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2.5h5.2L12 5.3v8.2H4v-11z"/></svg>
+                    <span>Components</span>
+                  </div>
+                </div>
+                <div class="lp-studio-panel-block">
+                  <div class="lp-studio-block-label">
+                    <span>Layers</span>
+                    <span>6</span>
+                  </div>
+                  <div class="lp-studio-row">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 2v12M11.5 2v12M2 4.5h12M2 11.5h12"/></svg>
+                    <span>Landing Frame</span>
+                  </div>
+                  <div class="lp-studio-row lp-studio-row--d1">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>
+                    <span>Header Bar</span>
+                  </div>
+                  <div class="lp-studio-row lp-studio-row--d2">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 3.5h9M8 3.5v9"/></svg>
+                    <span>Heading</span>
+                  </div>
+                  <div class="lp-studio-row lp-studio-row--d2 is-selected">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
+                    <span>Primary Action</span>
+                  </div>
+                  <div class="lp-studio-row lp-studio-row--d1">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>
+                    <span>Orbit Mark</span>
+                  </div>
+                  <div class="lp-studio-row lp-studio-row--d1">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 13L13 3"/></svg>
+                    <span>Connector Arrow</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lp-studio-canvas-wrap">
+                <svg class="lp-studio-canvas-svg" viewBox="0 0 760 448" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <pattern id="lp-hero-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+                    </pattern>
+                  </defs>
+                  <rect width="760" height="448" fill="#2c2c2c" />
+                  <rect width="760" height="448" fill="url(#lp-hero-grid)" />
+
+                  <!-- Rulers matching actual editor viewport -->
+                  <rect x="0" y="0" width="760" height="20" fill="#1e1e1e" />
+                  <rect x="0" y="0" width="20" height="448" fill="#1e1e1e" />
+                  <line x1="20" y1="20" x2="760" y2="20" stroke="rgba(255,255,255,0.08)" />
+                  <line x1="20" y1="20" x2="20" y2="448" stroke="rgba(255,255,255,0.08)" />
+                  <g fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="8.5">
+                    <text x="80" y="13">0</text>
+                    <text x="230" y="13">320</text>
+                    <text x="380" y="13">640</text>
+                    <text x="530" y="13">960</text>
+                    <text x="680" y="13">1280</text>
+                  </g>
+
+                  <!-- Frame -->
+                  <text x="80" y="51" fill="#a7abb4" font-family="JetBrains Mono, monospace" font-size="10">Landing Frame</text>
+                  <rect x="80" y="60" width="600" height="328" fill="#16171a" stroke="#3c4048" stroke-width="1" />
+
+                  <!-- Inside Frame: Header Bar -->
+                  <rect x="108" y="84" width="544" height="32" fill="#202226" stroke="#30333b" stroke-width="1" />
+                  <rect x="122" y="96" width="68" height="8" rx="1" fill="#d4d7de" />
+                  <rect x="584" y="91" width="54" height="18" rx="2" fill="#0d99ff" />
+
+                  <!-- Heading lines -->
+                  <text x="124" y="168" fill="#f3f4f6" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="600">Vector shapes and</text>
+                  <text x="124" y="196" fill="#f3f4f6" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="600">multi-page layouts.</text>
+                  <rect x="124" y="214" width="204" height="6" rx="1" fill="#5e6470" />
+                  <rect x="124" y="227" width="148" height="6" rx="1" fill="#464b55" />
+
+                  <!-- Selected primary button with 8 resize handles + rotate handle -->
+                  <g transform="translate(124, 252)">
+                    <rect x="0" y="0" width="124" height="34" rx="4" fill="#0d99ff" />
+                    <text x="62" y="21" text-anchor="middle" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="600">Open File</text>
+                    <rect x="-1" y="-1" width="126" height="36" fill="none" stroke="#0d99ff" stroke-width="1.4" />
+                    <line x1="62" y1="-1" x2="62" y2="-16" stroke="#0d99ff" stroke-width="1.1" />
+                    <circle cx="62" cy="-19" r="3.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.4" />
+                    <rect x="-4" y="-4" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="59" y="-4" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="122" y="-4" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="-4" y="14" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="122" y="14" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="-4" y="32" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="59" y="32" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="122" y="32" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                    <rect x="34" y="42" width="56" height="16" rx="2" fill="#0d99ff" />
+                    <text x="62" y="53" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="8.5">124 × 34</text>
+                  </g>
+
+                  <!-- Right vector objects -->
+                  <circle cx="526" cy="214" r="64" fill="rgba(13,153,255,0.1)" stroke="#0d99ff" stroke-width="1.2" />
+                  <line x1="448" y1="274" x2="604" y2="154" stroke="#60a5fa" stroke-width="1.6" />
+                  <polygon points="596,154 606,152 602,162" fill="#60a5fa" />
+                  <circle cx="448" cy="274" r="3.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.5" />
+                  <circle cx="604" cy="154" r="3.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.5" />
+
+                  <!-- Bottom container -->
+                  <rect x="124" y="322" width="512" height="44" fill="#1e2024" stroke="#30333b" stroke-width="1" />
+                  <text x="140" y="348" fill="#c7cbd4" font-family="JetBrains Mono, monospace" font-size="9.5">Frame → Rectangle · Text · Ellipse · Arrow</text>
+                </svg>
+
+                <div class="lp-studio-toolbar-dock">
+                  <span class="lp-studio-tool is-active">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2l4.2 11 1.8-4.2L13 7 3 2z"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 2v12M11.5 2v12M2 4.5h12M2 11.5h12"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 3.5h9M8 3.5v9M6 12.5h4"/></svg>
+                  </span>
+                  <span class="lp-studio-tool">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8V3.5a1 1 0 0 1 2 0V7m0-2.5a1 1 0 0 1 2 0V7m0-1.5a1 1 0 0 1 2 0V9.5c0 2.2-1.5 4-4 4s-3.3-1-4.3-2.7L2.5 8.8"/></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="lp-studio-inspector">
+                <div class="lp-studio-insp-head">Design</div>
+                <div class="lp-studio-insp-sec">
+                  <p class="lp-studio-insp-title">Position</p>
+                  <div class="lp-studio-kv-grid lp-studio-kv-grid--3">
+                    <div class="lp-studio-field"><span>X</span> 124</div>
+                    <div class="lp-studio-field"><span>Y</span> 252</div>
+                    <div class="lp-studio-field"><span>R</span> 0°</div>
+                  </div>
+                </div>
+                <div class="lp-studio-insp-sec">
+                  <p class="lp-studio-insp-title">Layout</p>
+                  <div class="lp-studio-kv-grid">
+                    <div class="lp-studio-field"><span>W</span> 124</div>
+                    <div class="lp-studio-field"><span>H</span> 34</div>
+                  </div>
+                </div>
+                <div class="lp-studio-insp-sec">
+                  <p class="lp-studio-insp-title">Appearance</p>
+                  <div class="lp-studio-kv-grid">
+                    <div class="lp-studio-field"><span>Op</span> 100%</div>
+                    <div class="lp-studio-field"><span>Rd</span> 4</div>
+                  </div>
+                </div>
+                <div class="lp-studio-insp-sec">
+                  <p class="lp-studio-insp-title">Fill</p>
+                  <div class="lp-studio-swatch-row">
+                    <span class="lp-studio-swatch lp-studio-swatch--accent"></span>
+                    <span>0D99FF</span>
+                    <span class="lp-studio-swatch-opacity">100%</span>
+                  </div>
+                </div>
+                <div class="lp-studio-insp-sec">
+                  <p class="lp-studio-insp-title">Page</p>
+                  <div class="lp-studio-swatch-row">
+                    <span class="lp-studio-swatch lp-studio-swatch--canvas"></span>
+                    <span>2C2C2C</span>
+                    <span class="lp-studio-swatch-opacity">100%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="lp-studio-caption">
+            Simplified schematic of the HF Frame editor layout, showing pages, layers, Canvas 2D selection handles, bottom tool dock, and the Design inspector.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. Product Showcase: Interactive 4-Tab View of HF Frame -->
+    <section id="showcase" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="showcase-heading">
+      <div class="lp-container">
+        <div class="lp-showcase-header">
+          <div class="lp-app-lockup">
+            <img
+              class="lp-app-emblem"
+              src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+              alt="HF Frame logo"
+              width="32"
+              height="32"
+            />
+            <div>
+              <h2 id="showcase-heading" class="lp-section-title">HF Frame</h2>
+              <p class="lp-app-status-line">Available now · First application in HF Studio</p>
+            </div>
+          </div>
+          <p class="lp-section-desc">
+            Select a view below to inspect how pages, canvas tools, numeric controls, and file management work in the current release.
+          </p>
+        </div>
+
+        <div class="lp-showcase-tabs" role="tablist" aria-label="HF Frame areas" data-lp-showcase-tabs>
+          <button type="button" class="lp-showcase-tab" role="tab" id="tab-editor" aria-selected="true" aria-controls="panel-editor" tabindex="0">Workspace</button>
+          <button type="button" class="lp-showcase-tab" role="tab" id="tab-canvas" aria-selected="false" aria-controls="panel-canvas" tabindex="-1">Canvas and shapes</button>
+          <button type="button" class="lp-showcase-tab" role="tab" id="tab-inspector" aria-selected="false" aria-controls="panel-inspector" tabindex="-1">Inspector</button>
+          <button type="button" class="lp-showcase-tab" role="tab" id="tab-files" aria-selected="false" aria-controls="panel-files" tabindex="-1">File explorer</button>
+        </div>
+
+        <!-- Tab 1: Workspace -->
+        <div id="panel-editor" class="lp-showcase-panel" role="tabpanel" aria-labelledby="tab-editor" data-lp-showcase-panel>
+          <div class="lp-showcase-visual" aria-hidden="true">
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect width="640" height="380" fill="#1b1d21" />
+              <rect x="0" y="0" width="640" height="36" fill="#25272c" />
+              <line x1="0" y1="36" x2="640" y2="36" stroke="rgba(255,255,255,0.08)" />
+              <rect x="0" y="36" width="196" height="344" fill="#212328" />
+              <line x1="196" y1="36" x2="196" y2="380" stroke="rgba(255,255,255,0.08)" />
+              <text x="16" y="23" fill="#e5e7eb" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="600">Pages and layers</text>
+              <text x="216" y="23" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">Shift+1 to fit</text>
+              <rect x="10" y="50" width="176" height="24" rx="3" fill="#2f323a" />
+              <text x="22" y="66" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="11">Page 1</text>
+              <text x="22" y="92" fill="#8b919c" font-family="DM Sans, sans-serif" font-size="11">Components</text>
+              <line x1="10" y1="114" x2="186" y2="114" stroke="rgba(255,255,255,0.08)" />
+              <text x="16" y="138" fill="#8b919c" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="600">Layers</text>
+              <text x="20" y="164" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11">▾  Landing Frame</text>
+              <text x="34" y="190" fill="#a1a7b3" font-family="DM Sans, sans-serif" font-size="11">▾  Header Bar</text>
+              <rect x="10" y="202" width="176" height="24" rx="3" fill="rgba(13,153,255,0.2)" />
+              <text x="48" y="218" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="11">Primary Action</text>
+              <text x="48" y="244" fill="#a1a7b3" font-family="DM Sans, sans-serif" font-size="11">Heading</text>
+              <text x="34" y="270" fill="#a1a7b3" font-family="DM Sans, sans-serif" font-size="11">▸  Feature Row</text>
+              <text x="34" y="296" fill="#a1a7b3" font-family="DM Sans, sans-serif" font-size="11">   Orbit Mark</text>
+              <rect x="232" y="68" width="372" height="232" fill="#141518" stroke="#32363e" />
+              <rect x="256" y="92" width="324" height="28" fill="#1f2126" />
+              <rect x="514" y="97" width="54" height="18" rx="2" fill="#0d99ff" />
+              <rect x="256" y="148" width="176" height="14" rx="1" fill="#e5e7eb" />
+              <rect x="256" y="174" width="224" height="8" rx="1" fill="rgba(255,255,255,0.22)" />
+              <rect x="256" y="202" width="112" height="30" rx="3" fill="#0d99ff" />
+              <rect x="288" y="320" width="260" height="34" rx="5" fill="#25272c" stroke="rgba(255,255,255,0.12)" />
+              <rect x="296" y="326" width="22" height="22" rx="3" fill="#0d99ff" />
+              <rect x="324" y="326" width="22" height="22" rx="3" fill="rgba(255,255,255,0.06)" />
+              <rect x="352" y="326" width="22" height="22" rx="3" fill="rgba(255,255,255,0.06)" />
+              <rect x="380" y="326" width="22" height="22" rx="3" fill="rgba(255,255,255,0.06)" />
+              <rect x="408" y="326" width="22" height="22" rx="3" fill="rgba(255,255,255,0.06)" />
+              <rect x="436" y="326" width="22" height="22" rx="3" fill="rgba(255,255,255,0.06)" />
+            </svg>
+          </div>
+          <div class="lp-showcase-info">
+            <h3 class="lp-showcase-heading">Multi-page trees with resizable panels</h3>
+            <p class="lp-showcase-copy">
+              Each file supports multiple pages and nested layer hierarchies up to 12 levels deep. Sidebars resize independently and collapse when you need more canvas space.
+            </p>
+            <dl class="lp-inline-specs">
+              <div>
+                <dt>Hierarchy</dt>
+                <dd>Drag to reorder and reparent frames, groups, shapes, and text</dd>
+              </div>
+              <div>
+                <dt>Layer controls</dt>
+                <dd>Inline rename, visibility toggle, and lock inheritance</dd>
+              </div>
+              <div>
+                <dt>Toolbar</dt>
+                <dd>Split-button bottom dock with keyboard shortcuts</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Tab 2: Canvas and shapes -->
+        <div id="panel-canvas" class="lp-showcase-panel" role="tabpanel" aria-labelledby="tab-canvas" data-lp-showcase-panel hidden>
+          <div class="lp-showcase-visual" aria-hidden="true">
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="lp-canvas-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="640" height="380" fill="#25272b" />
+              <rect width="640" height="380" fill="url(#lp-canvas-grid)" />
+              <text x="52" y="44" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">Section · Vector primitives</text>
+              <rect x="52" y="54" width="536" height="272" fill="#18191c" stroke="#353841" stroke-width="1" />
+              <rect x="92" y="98" width="132" height="88" rx="4" fill="rgba(13,153,255,0.14)" stroke="#0d99ff" stroke-width="1.4" />
+              <text x="158" y="210" text-anchor="middle" fill="#8b919c" font-family="JetBrains Mono, monospace" font-size="10">Rectangle (R)</text>
+              <g transform="translate(340, 148) rotate(-14)">
+                <ellipse cx="0" cy="0" rx="58" ry="38" fill="rgba(20,174,92,0.14)" stroke="#14ae5c" stroke-width="1.4" />
+                <rect x="-58" y="-38" width="116" height="76" fill="none" stroke="#0d99ff" stroke-width="1.1" />
+                <line x1="0" y1="-38" x2="0" y2="-56" stroke="#0d99ff" stroke-width="1.1" />
+                <circle cx="0" cy="-59" r="3.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.3" />
+                <rect x="-61" y="-41" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                <rect x="55" y="-41" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                <rect x="-61" y="35" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                <rect x="55" y="35" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+              </g>
+              <text x="340" y="224" text-anchor="middle" fill="#8b919c" font-family="JetBrains Mono, monospace" font-size="10">Ellipse (O) · -14°</text>
+              <rect x="458" y="102" width="90" height="44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 3" />
+              <text x="503" y="132" text-anchor="middle" fill="#f3f4f6" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="600">Aa</text>
+              <text x="503" y="168" text-anchor="middle" fill="#8b919c" font-family="JetBrains Mono, monospace" font-size="10">Text (T)</text>
+              <line x1="110" y1="274" x2="528" y2="274" stroke="#60a5fa" stroke-width="1.8" />
+              <polygon points="524,268 536,274 524,280" fill="#60a5fa" />
+              <circle cx="110" cy="274" r="4.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.8" />
+              <circle cx="536" cy="274" r="4.5" fill="#ffffff" stroke="#0d99ff" stroke-width="1.8" />
+              <text x="320" y="298" text-anchor="middle" fill="#8b919c" font-family="JetBrains Mono, monospace" font-size="10">Arrow endpoints (Shift+L)</text>
+            </svg>
+          </div>
+          <div class="lp-showcase-info">
+            <h3 class="lp-showcase-heading">DPR-aware Canvas 2D stage</h3>
+            <p class="lp-showcase-copy">
+              Draw frames, sections, rectangles, ellipses, lines, arrows, bezier paths, and text onto an HTML Canvas 2D viewport with rulers, adaptive pixel grids, pan, and zoom.
+            </p>
+            <dl class="lp-inline-specs">
+              <div>
+                <dt>Transforms</dt>
+                <dd>Rotation-aware 8-handle resize, rotation handle, and aspect lock</dd>
+              </div>
+              <div>
+                <dt>Connectors</dt>
+                <dd>Independent Line and Arrow start and end point dragging</dd>
+              </div>
+              <div>
+                <dt>Selection</dt>
+                <dd>Click, marquee box, multi-select transforms, and keyboard nudge</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Tab 3: Inspector -->
+        <div id="panel-inspector" class="lp-showcase-panel" role="tabpanel" aria-labelledby="tab-inspector" data-lp-showcase-panel hidden>
+          <div class="lp-showcase-visual" aria-hidden="true">
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect width="640" height="380" fill="#1b1d21" />
+              <rect x="150" y="22" width="340" height="336" rx="4" fill="#25272c" stroke="rgba(255,255,255,0.1)" />
+              <line x1="150" y1="56" x2="490" y2="56" stroke="rgba(255,255,255,0.08)" />
+              <text x="170" y="44" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="12" font-weight="600">Design</text>
+              <text x="452" y="44" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10.5">100%</text>
+              <text x="170" y="82" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Position and dimensions</text>
+              <rect x="170" y="94" width="92" height="28" rx="3" fill="#191b1f" />
+              <text x="180" y="112" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">X</text>
+              <text x="252" y="112" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">124</text>
+              <rect x="272" y="94" width="92" height="28" rx="3" fill="#191b1f" />
+              <text x="282" y="112" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">Y</text>
+              <text x="354" y="112" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">252</text>
+              <rect x="374" y="94" width="96" height="28" rx="3" fill="#191b1f" />
+              <text x="384" y="112" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">R</text>
+              <text x="460" y="112" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">-14°</text>
+              <rect x="170" y="130" width="144" height="28" rx="3" fill="#191b1f" />
+              <text x="180" y="148" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">W</text>
+              <text x="304" y="148" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">184</text>
+              <rect x="326" y="130" width="144" height="28" rx="3" fill="#191b1f" />
+              <text x="336" y="148" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">H</text>
+              <text x="460" y="148" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">48</text>
+              <line x1="150" y1="178" x2="490" y2="178" stroke="rgba(255,255,255,0.08)" />
+              <text x="170" y="202" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Appearance and fill</text>
+              <rect x="170" y="214" width="144" height="28" rx="3" fill="#191b1f" />
+              <text x="180" y="232" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">Opacity</text>
+              <text x="304" y="232" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">100%</text>
+              <rect x="326" y="214" width="144" height="28" rx="3" fill="#191b1f" />
+              <text x="336" y="232" fill="#7c8089" font-family="JetBrains Mono, monospace" font-size="11">Radius</text>
+              <text x="460" y="232" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">4 px</text>
+              <rect x="170" y="250" width="300" height="30" rx="3" fill="#191b1f" />
+              <rect x="180" y="258" width="14" height="14" rx="2" fill="#0d99ff" />
+              <text x="202" y="269" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11">0D99FF</text>
+              <text x="458" y="269" text-anchor="end" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="11">Solid · 100%</text>
+              <line x1="150" y1="298" x2="490" y2="298" stroke="rgba(255,255,255,0.08)" />
+              <text x="170" y="320" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">Typography</text>
+              <rect x="170" y="328" width="144" height="22" rx="3" fill="#191b1f" />
+              <text x="180" y="343" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="10.5">Mixed · 600</text>
+              <rect x="326" y="328" width="144" height="22" rx="3" fill="#191b1f" />
+              <text x="336" y="343" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10.5">44 px · 1.15</text>
+            </svg>
+          </div>
+          <div class="lp-showcase-info">
+            <h3 class="lp-showcase-heading">Direct numeric editing and scrubbing</h3>
+            <p class="lp-showcase-copy">
+              Adjust coordinates, size, rotation, opacity, corner radius, fills, strokes, and text properties from the right-hand Design inspector with live canvas updates.
+            </p>
+            <dl class="lp-inline-specs">
+              <div>
+                <dt>Scrubbing</dt>
+                <dd>Horizontal pointer-lock scrubbing with Shift 5× precision step</dd>
+              </div>
+              <div>
+                <dt>Multi-select</dt>
+                <dd>Mixed state values for differing properties across selected layers</dd>
+              </div>
+              <div>
+                <dt>Text layers</dt>
+                <dd>Font stack, size, weight, wrapping, and automatic layer name sync</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Tab 4: File explorer -->
+        <div id="panel-files" class="lp-showcase-panel" role="tabpanel" aria-labelledby="tab-files" data-lp-showcase-panel hidden>
+          <div class="lp-showcase-visual" aria-hidden="true">
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect width="640" height="380" fill="#1b1d21" />
+              <rect x="0" y="0" width="160" height="380" fill="#212328" />
+              <line x1="160" y1="0" x2="160" y2="380" stroke="rgba(255,255,255,0.08)" />
+              <text x="18" y="30" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600">HF Frame</text>
+              <rect x="12" y="48" width="136" height="26" rx="3" fill="#17191d" stroke="rgba(255,255,255,0.08)" />
+              <text x="24" y="65" fill="#7c8089" font-family="DM Sans, sans-serif" font-size="10.5">Search workspace</text>
+              <text x="20" y="102" fill="#9ca3af" font-family="DM Sans, sans-serif" font-size="11">Recent</text>
+              <rect x="12" y="112" width="136" height="26" rx="3" fill="rgba(13,153,255,0.16)" />
+              <text x="20" y="129" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="11">All Files</text>
+              <text x="20" y="156" fill="#9ca3af" font-family="DM Sans, sans-serif" font-size="11">Trash</text>
+              <line x1="12" y1="178" x2="148" y2="178" stroke="rgba(255,255,255,0.08)" />
+              <text x="20" y="200" fill="#8b919c" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="600">Folders</text>
+              <text x="20" y="226" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11">▸  Product UI</text>
+              <text x="20" y="250" fill="#d6d9df" font-family="DM Sans, sans-serif" font-size="11">▸  Brand Kit</text>
+              <text x="186" y="32" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="600">All Files</text>
+              <rect x="524" y="16" width="90" height="26" rx="3" fill="#0d99ff" />
+              <text x="569" y="33" text-anchor="middle" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="11" font-weight="600">New Project</text>
+              <line x1="160" y1="54" x2="640" y2="54" stroke="rgba(255,255,255,0.08)" />
+              <rect x="186" y="76" width="204" height="44" rx="4" fill="#25272c" stroke="rgba(255,255,255,0.09)" />
+              <text x="210" y="102" fill="#f3f4f6" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">Product UI</text>
+              <rect x="410" y="76" width="204" height="44" rx="4" fill="#25272c" stroke="rgba(255,255,255,0.09)" />
+              <text x="434" y="102" fill="#f3f4f6" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">Brand Kit</text>
+              <rect x="186" y="144" width="204" height="156" rx="4" fill="#25272c" stroke="#0d99ff" stroke-width="1.2" />
+              <rect x="186" y="144" width="204" height="100" rx="3" fill="#17191d" />
+              <rect x="212" y="168" width="92" height="10" rx="1" fill="#0d99ff" />
+              <rect x="212" y="188" width="138" height="7" rx="1" fill="rgba(255,255,255,0.18)" />
+              <rect x="212" y="204" width="104" height="7" rx="1" fill="rgba(255,255,255,0.1)" />
+              <text x="200" y="268" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">Content</text>
+              <text x="200" y="286" fill="#8b919c" font-family="DM Sans, sans-serif" font-size="10.5">HF Frame · Saved</text>
+              <rect x="410" y="144" width="204" height="156" rx="4" fill="#25272c" stroke="rgba(255,255,255,0.09)" />
+              <rect x="410" y="144" width="204" height="100" rx="3" fill="#17191d" />
+              <circle cx="512" cy="194" r="24" fill="rgba(13,153,255,0.12)" stroke="#0d99ff" />
+              <text x="424" y="268" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="12" font-weight="500">Mobile Kit</text>
+              <text x="424" y="286" fill="#8b919c" font-family="DM Sans, sans-serif" font-size="10.5">HF Frame · Saved</text>
+            </svg>
+          </div>
+          <div class="lp-showcase-info">
+            <h3 class="lp-showcase-heading">Private folders, search, and Trash</h3>
+            <p class="lp-showcase-copy">
+              Each account has an isolated file workspace with nested folders, Grid or List layout memory, live search, drag-and-drop filing, and recoverable Trash.
+            </p>
+            <dl class="lp-inline-specs">
+              <div>
+                <dt>Routes</dt>
+                <dd>Permanent <code class="lp-inline-code">/files/frame/:id</code> URLs that stay stable on rename</dd>
+              </div>
+              <div>
+                <dt>Batch actions</dt>
+                <dd>Multi-select, marquee select, move, duplicate, and context menus</dd>
+              </div>
+              <div>
+                <dt>Deletion</dt>
+                <dd>Transactional Trash, restore, and permanent delete safeguards</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Capabilities: Numbered Editorial Ledger -->
+    <section id="capabilities" class="lp-section lp-scroll-anchor" aria-labelledby="capabilities-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="capabilities-heading" class="lp-section-title">What HF Frame supports today</h2>
+          <p class="lp-section-desc">
+            Six core subsystems built with native ES Modules, HTML Canvas 2D, and SQLite.
+          </p>
+        </div>
+
+        <ol class="lp-ledger">
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">01</span>
+            <h3 class="lp-ledger-title">Normalized document model</h3>
+            <p class="lp-ledger-copy">
+              Pages, frames, sections, groups, shapes, connectors, and text nodes are validated and stored in a structured JSON tree with predictable stacking order.
+            </p>
+          </li>
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">02</span>
+            <h3 class="lp-ledger-title">Transactional undo and redo</h3>
+            <p class="lp-ledger-copy">
+              Reversible command patches cover geometry, fills, strokes, text edits, layer ordering, and selection state, with keyboard nudge coalescing.
+            </p>
+          </li>
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">03</span>
+            <h3 class="lp-ledger-title">Vector paths and typography</h3>
+            <p class="lp-ledger-copy">
+              Create rectangles, ellipses, lines, arrows, bezier curves, and text layers. Edit copy inline over the canvas with wrapping, alignment, and font controls.
+            </p>
+          </li>
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">04</span>
+            <h3 class="lp-ledger-title">Selection and transforms</h3>
+            <p class="lp-ledger-copy">
+              Single and marquee selection, rotation-aware 8-handle resize, rigid container rotation, independent arrow endpoints, and aspect-ratio locking.
+            </p>
+          </li>
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">05</span>
+            <h3 class="lp-ledger-title">Reusable components and instances</h3>
+            <p class="lp-ledger-copy">
+              Convert frames or selections into components, place synced instances across pages, override properties, detach instances, or delete with impact checks.
+            </p>
+          </li>
+          <li class="lp-ledger-item">
+            <span class="lp-ledger-num">06</span>
+            <h3 class="lp-ledger-title">Revision-checked autosave</h3>
+            <p class="lp-ledger-copy">
+              Debounced saves increment document revisions inside SQLite transactions and block silent overwrites when another tab holds newer data.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Workflow: Open 4-column horizontal strip -->
+    <section id="workflow" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="workflow-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="workflow-heading" class="lp-section-title">How a session works</h2>
+        </div>
+
+        <ol class="lp-workflow-strip">
+          <li class="lp-workflow-step">
+            <span class="lp-workflow-num">01</span>
+            <h3 class="lp-workflow-title">Sign in</h3>
+            <p class="lp-workflow-copy">
+              Access the workspace using an account created by your administrator. Sessions run over HttpOnly cookies.
+            </p>
+          </li>
+          <li class="lp-workflow-step">
+            <span class="lp-workflow-num">02</span>
+            <h3 class="lp-workflow-title">Create or open a file</h3>
+            <p class="lp-workflow-copy">
+              Browse recent projects and folders in <code class="lp-inline-code">/files</code>, or start a new HF Frame document.
+            </p>
+          </li>
+          <li class="lp-workflow-step">
+            <span class="lp-workflow-num">03</span>
+            <h3 class="lp-workflow-title">Edit on the canvas</h3>
+            <p class="lp-workflow-copy">
+              Build layouts with frames, shapes, paths, text, and components using direct manipulation and the Design inspector.
+            </p>
+          </li>
+          <li class="lp-workflow-step">
+            <span class="lp-workflow-num">04</span>
+            <h3 class="lp-workflow-title">Save and return</h3>
+            <p class="lp-workflow-copy">
+              Changes persist to SQLite with monotonic revision tracking and stable <code class="lp-inline-code">/files/frame/:id</code> links.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. Platform Vision: Clear live vs. coming-soon product index -->
+    <section id="vision" class="lp-section lp-scroll-anchor" aria-labelledby="vision-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="vision-heading" class="lp-section-title">Platform suite</h2>
+          <p class="lp-section-desc">
+            HF Studio is structured to house multiple creative tools under one account and storage system. Only HF Frame is available today; the other applications are planned.
+          </p>
+        </div>
+
+        <ul class="lp-suite-list">
+          <li class="lp-suite-row lp-suite-row--live">
+            <div class="lp-suite-name-col">
+              <img
+                class="lp-suite-logo"
+                src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+                alt="HF Frame logo"
+                width="24"
+                height="24"
+              />
+              <h3 class="lp-suite-name">HF Frame</h3>
+            </div>
+            <p class="lp-suite-desc">Vector and interface design editor with multi-page Canvas 2D rendering, layers, components, and file management.</p>
+            <div class="lp-suite-meta">
+              <span class="lp-suite-status lp-suite-status--live">Available now</span>
+              <a class="lp-inline-link" href="#showcase">Inspect</a>
+            </div>
+          </li>
+
+          <li class="lp-suite-row">
+            <div class="lp-suite-name-col">
+              <h3 class="lp-suite-name">HF Deck</h3>
+            </div>
+            <p class="lp-suite-desc">Presentation and slide creation.</p>
+            <div class="lp-suite-meta">
+              <span class="lp-suite-status">Coming soon</span>
+            </div>
+          </li>
+
+          <li class="lp-suite-row">
+            <div class="lp-suite-name-col">
+              <h3 class="lp-suite-name">HF Sketch</h3>
+            </div>
+            <p class="lp-suite-desc">Digital drawing and painting.</p>
+            <div class="lp-suite-meta">
+              <span class="lp-suite-status">Coming soon</span>
+            </div>
+          </li>
+
+          <li class="lp-suite-row">
+            <div class="lp-suite-name-col">
+              <h3 class="lp-suite-name">HF Doc</h3>
+            </div>
+            <p class="lp-suite-desc">Notes and documents.</p>
+            <div class="lp-suite-meta">
+              <span class="lp-suite-status">Coming soon</span>
+            </div>
+          </li>
+
+          <li class="lp-suite-row">
+            <div class="lp-suite-name-col">
+              <h3 class="lp-suite-name">HF Cut</h3>
+            </div>
+            <p class="lp-suite-desc">Video editing.</p>
+            <div class="lp-suite-meta">
+              <span class="lp-suite-status">Coming soon</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Architecture (retains #architecture and #deployment anchors) -->
+    <section id="architecture" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="deployment">
+      <div class="lp-container">
+        <div class="lp-arch-split">
+          <div class="lp-arch-intro">
+            <h2 id="deployment" class="lp-section-title">Self-hosted architecture</h2>
+            <p class="lp-section-desc">
+              HF Studio runs as a single Node.js application with local SQLite storage and administrator-managed accounts. There is no open public signup or third-party tracking.
+            </p>
+            <p class="lp-arch-note">
+              Storage locations are configurable via <code class="lp-inline-code">HF_STUDIO_DB_PATH</code> and <code class="lp-inline-code">HF_STUDIO_STORAGE_DIR</code>.
+            </p>
+          </div>
+
+          <dl class="lp-spec-list">
+            <div class="lp-spec-row">
+              <dt>Server runtime</dt>
+              <dd>Node.js 22, Express 4, and server-rendered EJS templates</dd>
+            </div>
+            <div class="lp-spec-row">
+              <dt>Client architecture</dt>
+              <dd>Vanilla JavaScript ES Modules, CSS, and HTML Canvas 2D</dd>
+            </div>
+            <div class="lp-spec-row">
+              <dt>Database</dt>
+              <dd>SQLite (<code class="lp-inline-code">better-sqlite3</code>) with Drizzle ORM migrations</dd>
+            </div>
+            <div class="lp-spec-row">
+              <dt>Account model</dt>
+              <dd>Administrator-provisioned accounts with temporary password rotation</dd>
+            </div>
+            <div class="lp-spec-row">
+              <dt>Security controls</dt>
+              <dd>Async scrypt, HttpOnly sessions, CSRF tokens, Origin check, CSP</dd>
+            </div>
+            <div class="lp-spec-row">
+              <dt>Editor route</dt>
+              <dd><code class="lp-inline-code">/files/frame/:id</code></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Closing CTA -->
+    <section class="lp-cta-section" aria-labelledby="closing-cta-heading">
+      <div class="lp-container">
+        <div class="lp-cta-inner">
+          <div>
+            <h2 id="closing-cta-heading" class="lp-cta-title">
+              <% if (!adminExists) { %>
+                Initialize your HF Studio workspace
+              <% } else { %>
+                Open your HF Studio workspace
+              <% } %>
+            </h2>
+            <p class="lp-cta-copy">
+              <% if (!adminExists) { %>
+                Create the first administrator account to enable user management, folders, and HF Frame.
+              <% } else { %>
+                Sign in to access your folders and edit HF Frame documents.
+              <% } %>
+            </p>
+          </div>
+          <div class="lp-cta-actions">
+            <a class="lp-btn lp-btn--primary" href="/login">Log In to Workspace</a>
+            <% if (!adminExists) { %>
+              <a class="lp-btn lp-btn--secondary" href="/setup">Initial Setup</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-footer" role="contentinfo">
+    <div class="lp-container">
+      <div class="lp-footer-inner">
+        <div class="lp-footer-brand">
+          <a class="lp-brand" href="/">
+            <img
+              class="lp-brand-mark"
+              src="/assets/hf-studio-logo.png"
+              alt="HF Studio"
+              width="22"
+              height="22"
+            />
+            <span class="lp-brand-text">HF Studio</span>
+          </a>
+          <p class="lp-footer-desc">
+            Self-hosted creative workspace platform featuring HF Frame. Built with Node.js, Express, EJS, Vanilla JavaScript ES Modules, HTML Canvas 2D, SQLite, and Drizzle ORM.
+          </p>
+        </div>
+
+        <nav class="lp-footer-nav" aria-label="Footer navigation">
+          <a href="#showcase">Showcase</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#architecture">Architecture</a>
+          <% if (!adminExists) { %>
+            <a href="/setup">Initial Setup</a>
+          <% } %>
+          <a href="/login">Log In</a>
+        </nav>
+      </div>
+
+      <div class="lp-footer-bottom">
+        <span>&copy; <%= copyrightYear %> HF Studio. All rights reserved.</span>
+        <span>HF Frame available now</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<%- include('../layouts/foot') %>

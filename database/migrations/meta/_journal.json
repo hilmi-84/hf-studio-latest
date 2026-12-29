@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798384715028,
+      "tag": "0000_initial_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798409923175,
+      "tag": "0001_overrated_husk",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798445691653,
+      "tag": "0002_folder_trash_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798455731930,
+      "tag": "0003_stage11_persistence_indexes",
+      "breakpoints": true
+    }
+  ]
+}

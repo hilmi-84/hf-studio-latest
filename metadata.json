@@ -1,0 +1,6 @@
+{
+  "name": "Figmi",
+  "description": "Web-based design editor inspired by Figma with modular canvas, document engine, and SQLite persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

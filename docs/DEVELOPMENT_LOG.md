@@ -1,0 +1,1023 @@
+# HF Fig Development Log
+
+## Session 01 — 2026-12-27
+- **Development Stage**: `STAGE 00 — PROJECT FOUNDATION`
+- **Objective**: Inspect environment, scaffold modular Figmi directory layout, configure Fastify + Vite + SQLite + Drizzle ORM, create persistent Markdown memory system, and verify minimal working application shell.
+- **Files Created**:
+  - `server.ts`, `drizzle.config.ts`
+  - `apps/server/package.json`, `apps/server/src/{index.ts,api/health.ts,database/client.ts,database/migrate.ts,services/workspaceService.ts,storage/paths.ts}`
+  - `apps/web/package.json`, `apps/web/src/{main.tsx,app/App.tsx,app/moduleRegistry.ts,styles/index.css}`
+  - `packages/{shared,editor-core,canvas-engine,document-engine,graphics-engine,ui}/src/index.ts`
+  - `database/schema/index.ts`, `database/migrations/0000_initial_foundation.sql`
+  - `docs/{PROJECT,ROADMAP,ARCHITECTURE,DATABASE,DESIGN_SYSTEM,DEVELOPMENT_LOG,CHANGELOG,DECISIONS,TESTING}.md`, `docs/stages/STAGE-00-FOUNDATION.md`
+- **Files Modified**:
+  - `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `metadata.json`, `.env.example`, `.gitignore`, `src/main.tsx`
+- **Files Removed**:
+  - Unused root template files `src/App.tsx` and `src/index.css` (replaced by `apps/web/src/*`)
+- **Features Implemented**:
+  - Fastify server on port `3000` integrating Vite middleware in development and `@fastify/static` in production.
+  - SQLite (`better-sqlite3`) + Drizzle ORM connection with WAL mode, foreign keys, and automatic migration runner.
+  - `/api/health` and `/api/documents` REST endpoints.
+  - Minimal Figmi dark shell with live backend/SQLite health verification, interactive canvas background swatch selector, and preview zoom selector.
+- **Technical Decisions**:
+  - See `docs/DECISIONS.md` (DEC-001 through DEC-004).
+- **Tests Performed**:
+  - `npm run lint` (`tsc --noEmit` with strict mode).
+  - `npm run build` (`vite build`).
+  - `npm run db:migrate` (Drizzle SQLite migration runner).
+  - Native Node 22 Fastify `app.inject()` check on `/api/health`, `/api/documents`, and `/`.
+  - Live port `3000` dev server HTTP verification (`curl http://localhost:3000/api/health` & `http://localhost:3000/`).
+  - `bun audit` dependency security check.
+- **Test Results**:
+  - `npm run lint`: Passed (0 errors).
+  - `npm run build`: Passed (`dist/` built cleanly).
+  - `npm run db:migrate`: Passed (`SQLite 3.54.1`, `1` applied migration, `3` tables).
+  - Live Fastify server on port `3000`: `/api/health` returned `200 OK` (`status: "ok"`, `database.connected: true`, `storage.ready: true`); `/` returned `200 OK`.
+  - `bun audit`: 1 moderate advisory on transitive `esbuild <=0.24.2` dev-server range (dev tooling only; production builds unaffected).
+- **Known Bugs**: None.
+- **Remaining Tasks (Stage 00)**: None — Stage 00 acceptance criteria satisfied.
+- **Next Recommended Action**: Present Stage 00 preview and await user approval to start `STAGE 01 — FIGMI EDITOR UI`.
+
+## Session 02 — 2026-12-27
+- **Development Stage**: `STAGE 00.5 — ARCHITECTURE MIGRATION`
+- **Objective**: Migrate the entire Stage 00 codebase from React + Vite + Fastify + Tailwind + TypeScript to Node.js + Express.js + EJS + CSS3 + Vanilla JavaScript ES Modules while preserving SQLite, Drizzle migrations, storage, and API contracts.
+- **Files Created**: `server.js`, `drizzle.config.js`, `scripts/check-syntax.js`, `database/schema/index.js`, `apps/server/src/{app.js,index.js,config/env.js,routes/apiRoutes.js,controllers/healthController.js,middleware/errorHandler.js,services/workspaceService.js,database/client.js,database/migrate.js,storage/paths.js}`, `apps/web/routes/webRoutes.js`, `apps/web/views/{layouts/head.ejs,layouts/foot.ejs,pages/index.ejs,pages/not-found.ejs}`, `apps/web/public/css/tokens.css`, `packages/*/src/index.js`, `docs/stages/STAGE-00-5-ARCHITECTURE-MIGRATION.md`.
+- **Files Removed**: `index.html`, `vite.config.ts`, `tsconfig.json`, `server.ts`, `drizzle.config.ts`, `src/`, `apps/web/src/`, all `.ts`/`.tsx` files, and React/Vite/Fastify/Tailwind/TS dependencies from `package.json`.
+- **Tests Performed**: `npm run lint`, `npm run build`, `npm run db:migrate`, `npx drizzle-kit check`, live HTTP checks on port `3000` (`/`, `/static/*`, `/api/health`, `/api/documents`).
+- **Test Results**: All checks passed (`200 OK` across EJS, static assets, and API; existing SQLite DB `3.54.1` with 3 tables preserved intact).
+- **Unresolved Issues**: None.
+
+## Session 03 — 2026-12-27
+- **Development Stage**: `STAGE 01 — FIGMI EDITOR UI`
+- **Objective**: Recreate the Figma UI3 dark editor workspace using EJS partials, pure CSS3, local SVG icon assets, and modular Vanilla JavaScript ES Modules.
+- **Files Created**:
+  - `apps/web/public/icons/figmi-mark.svg`, `apps/web/public/css/editor.css`
+  - `apps/web/public/js/core/{app.js,eventBus.js,state.js,keyboard.js}`
+  - `apps/web/public/js/components/{toolbar.js,sidebar.js,inspector.js,contextMenu.js,tooltip.js}`
+  - `apps/web/public/js/editor/{viewport.js,zoom.js,pan.js}`
+  - `apps/web/views/partials/{svg-sprite.ejs,topbar.ejs,tool-rail.ejs,left-sidebar.ejs,canvas-viewport.ejs,bottom-toolbar.ejs,right-inspector.ejs}`
+  - `apps/web/views/components/{context-menu.ejs,tooltip.ejs}`, `docs/stages/STAGE-01-EDITOR-UI.md`
+- **Files Modified**: `apps/web/routes/webRoutes.js`, `apps/web/views/layouts/head.ejs`, `apps/web/views/pages/index.ejs`, `apps/server/src/services/workspaceService.js`.
+- **Features Implemented**: Top bar with dropdown menus, 11-tool vertical rail synced with bottom toolbar & shortcuts, collapsible sidebar with Pages/Layers/Assets, pan/zoom canvas viewport with sample Hero Landing artboard & selection box, right Design/Prototype inspector with live sample opacity/fill/page-bg controls, functional right-click context menu, and floating tooltips.
+- **Tests Performed**: `npm run lint` & `npm run build` (32 JS modules verified), live HTTP status check across all 17 routes/assets (`/`, CSS, SVG, 12 JS modules, `/api/health`, `/api/documents`), Node ESM runtime check for `eventBus`/`state`, and HTML structure/no-inline-handler check.
+- **Test Results**: All automated checks passed (`200 OK`, zero syntax errors, zero inline JS handlers).
+- **Known Limitations**: Headless browser not present in container for automated DOM click simulation; drawing creation, full document persistence, and prototype player remain placeholders until Stages 03–15.
+- **Next Recommended Action**: Await user approval of Stage 01 preview before starting `STAGE 02 — DESIGN SYSTEM`.
+
+## Session 04 — 2026-12-27
+- **Development Stage**: `STAGE 02 — DESIGN SYSTEM`
+- **Objective**: Establish a centralized, reusable, maintainable Figma UI3 design system across CSS tokens, modular stylesheets, EJS UI primitives, and Vanilla JS component controllers while preserving 100% of Stage 01 behavior.
+- **Files Created**:
+  - `apps/web/public/css/{reset,typography,layout,utilities}.css`
+  - `apps/web/public/css/components/{scrollbars,icons,buttons,inputs,dropdowns,menus,tabs,tooltips,panels,checkboxes,color-picker}.css`
+  - `apps/web/views/components/{button,icon-button,input,dropdown,tab,panel-section,checkbox,color-control,modal}.ejs`
+  - `apps/web/views/partials/inspector/{position,dimensions,constraints,appearance,fill,page-background,stroke,effects,export,prototype}.ejs`
+  - `apps/web/public/js/components/{button,dropdown,tabs,checkbox,colorPicker,panelSection,modal}.js`
+  - `docs/stages/STAGE-02-DESIGN-SYSTEM.md`
+- **Files Modified**:
+  - `apps/web/public/css/{tokens,editor}.css`
+  - `apps/web/views/layouts/head.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/views/components/context-menu.ejs`
+  - `apps/web/views/partials/{svg-sprite,topbar,tool-rail,left-sidebar,bottom-toolbar,right-inspector}.ejs`
+  - `apps/web/public/js/core/app.js`, `apps/web/public/js/components/{toolbar,sidebar,inspector,contextMenu,tooltip}.js`, `apps/web/public/js/editor/viewport.js`, `apps/web/routes/webRoutes.js`
+  - `docs/{PROJECT,ROADMAP,ARCHITECTURE,DESIGN_SYSTEM,DEVELOPMENT_LOG,CHANGELOG,DECISIONS,TESTING}.md`
+- **Features Implemented**:
+  - Expanded token library (surfaces, accents, text hierarchy, focus rings, typography, spacing, dimensions, icon sizes, radii, shadows, z-index hierarchy, motion).
+  - 17-file CSS cascade with zero inline `style=` attributes in EJS views and desktop-first responsive breakpoints (`<=1120px`, `<=900px`, `<=740px`).
+  - Reusable EJS primitives (`button`, `icon-button`, `input`, `dropdown`, `tab`, `panel-section`, `checkbox`, `color-control`, `modal`) integrated across topbar, tool rail, left sidebar, bottom toolbar, and right inspector.
+  - Reusable Vanilla JS component controllers with duplicate-init guards and ARIA keyboard navigation; fixed `toggle-sidebar` `querySelectorAll` binding bug and added live `clipContent` + preset swatch support.
+- **Tests Performed**: `npm run lint`, `npm run build`, `npm run db:migrate`, live HTTP verification across `/`, 17 CSS files, 19 JS modules, `/api/health`, `/api/documents`, HTML hygiene/ARIA check, and Node ESM module checks.
+- **Test Results**: All automated checks passed (`39` JS modules syntax verified, `200 OK` across all HTML/CSS/JS/API endpoints, `0` inline `style=` and `0` inline `on*=` attributes, SQLite `3.54.1` intact).
+- **Known Limitations**: Headless browser (`playwright` / `chromium`) unavailable in container environment; automated DOM click/screenshot simulation skipped.
+- **Next Recommended Action**: Present Stage 02 summary and await user approval before starting `STAGE 03 — DOCUMENT ENGINE`.
+
+## Session 05 — 2026-12-27
+- **Development Stage**: `DOCUMENTATION SYSTEM STANDARDIZATION` (berhenti setelah Stage 02 `Ready for Review`)
+- **Objective**: Menata sistem dokumentasi per-stage (`docs/stages/`) dan dokumentasi kumulatif proyek (`docs/FULL/`) secara lengkap, akurat, dan sinkron dengan source code aktual tanpa memulai Stage 03.
+- **Files Created**:
+  - `docs/stages/STAGE-00-PROJECT-FOUNDATION.md` (standarisasi penamaan dari `STAGE-00-FOUNDATION.md`), `docs/stages/STAGE-03-DOCUMENT-ENGINE.md` (`Planned`)
+  - `docs/FULL/{README,MASTER-PROJECT-CONTEXT,FULL-PROJECT,FULL-ARCHITECTURE,FULL-DATABASE,FULL-DESIGN-SYSTEM,FULL-FEATURES,FULL-CHANGELOG,FULL-TESTING,FULL-ROADMAP}.md`
+- **Files Modified**:
+  - `docs/stages/{STAGE-00-5-ARCHITECTURE-MIGRATION,STAGE-01-EDITOR-UI,STAGE-02-DESIGN-SYSTEM}.md` (format 12 bagian lengkap & status eksplisit)
+  - `docs/{PROJECT,ROADMAP,DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`
+- **Files Removed**:
+  - `docs/stages/STAGE-00-FOUNDATION.md` (digantikan oleh `docs/stages/STAGE-00-PROJECT-FOUNDATION.md`)
+- **Verification**: Pemeriksaan seluruh tautan Markdown internal, konsistensi status stage (`Approved` untuk 00/00.5/01, `Ready for Review` untuk 02, `Planned` untuk 03+), serta kecocokan daftar file dengan pohon direktori aktual.
+
+## Session 06 — 2026-12-27
+- **Development Stage**: `STAGE 03 — DOCUMENT ENGINE + HF FIG REBRANDING` (`Ready for Review`)
+- **Objective**: Membangun Document Engine modular tervalidasi di `packages/document-engine/`, menghapus ketergantungan pada data sampel statis, dan menyelesaikan rebranding produk dari **Figmi** menjadi **HF Fig**.
+- **Files Created**:
+  - `packages/document-engine/src/{constants,validation,serialization,engine,initialDocument}.js`
+  - `README.md`, `tests/document-engine.test.js`, `tests/app-regression.test.js`
+- **Files Modified**:
+  - `packages/document-engine/src/index.js`, `packages/shared/src/index.js`, `packages/{editor-core,canvas-engine,graphics-engine,ui}/src/index.js`
+  - `package.json`, `apps/{web,server}/package.json`
+  - `apps/server/src/{app,index,database/migrate,middleware/errorHandler,services/workspaceService}.js` (`app.js` mounts `/assets` -> `public/assets/`)
+  - `apps/web/routes/webRoutes.js`, `apps/web/views/layouts/head.ejs`, `apps/web/views/pages/{index,not-found}.ejs`, `apps/web/views/partials/{topbar,left-sidebar,canvas-viewport,right-inspector}.ejs`
+  - `apps/web/public/css/{editor,components/buttons}.css`, `apps/web/public/js/core/state.js`, `apps/web/public/js/components/{toolbar,sidebar,inspector,contextMenu}.js`, `apps/web/public/js/editor/{viewport,zoom}.js`
+  - Seluruh dokumen `docs/stages/STAGE-03-DOCUMENT-ENGINE.md`, `docs/*.md`, dan `docs/FULL/*.md`
+- **Files Removed**: `apps/web/public/icons/figmi-mark.svg` *(dan SVG transisi `hf-fig-mark.svg` digantikan emblem PNG `public/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png`)*
+- **Tests Performed & Results**:
+  - `npm test` (`node --test tests/*.test.js`): **PASS (`6/6` tests)**
+  - `npm run db:migrate`: **PASS** (`SQLite 3.54.1`, `1` migration, `3` tables, `0` documents)
+  - `npm run build` & `npm run lint`: **PASS (`46` JS modules verified)**
+  - Live HTTP verification (`http://localhost:3000`): `/`, `/api/health`, `/api/documents`, `/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png`, `/packages/document-engine/src/*.js`, JS & CSS -> `200 OK`; `/missing-check` -> `404`
+- **Next Recommended Action**: Menunggu persetujuan pengguna terhadap **Stage 03 (`Ready for Review`)** sebelum memulai **Stage 04 — Canvas Engine**.
+
+## Session 07 — 2026-12-27
+- **Development Stage**: `STAGE 04 — CANVAS ENGINE` (`Ready for Review`)
+- **Objective**: Membangun Canvas Engine 2D modular (`packages/canvas-engine/`) yang membaca langsung dari Document Engine (`state.engine`) dan menggantikan DOM/CSS artboard statis di workspace HF Fig.
+- **Files Created**:
+  - `packages/canvas-engine/package.json`
+  - `packages/canvas-engine/src/{constants,errors,utils,coordinateSystem,camera,viewport,renderScheduler,styleResolver,clipping,gridRenderer,shapeRenderer,nodeRenderer,pageRenderer,renderer,hitTest,canvasEngine}.js`
+  - `tests/canvas-engine.test.js`, `docs/stages/STAGE-04-CANVAS-ENGINE.md`
+- **Files Modified**:
+  - `packages/canvas-engine/src/index.js`
+  - `apps/web/views/partials/canvas-viewport.ejs` (`<canvas data-canvas-surface>`, `.canvas-ruler-corner`)
+  - `apps/web/public/css/{layout,editor}.css`
+  - `apps/web/public/js/core/state.js`, `apps/web/public/js/editor/{viewport,zoom,pan}.js`, `apps/web/public/js/components/{contextMenu,toolbar}.js`
+  - `apps/server/src/services/workspaceService.js`, `apps/web/routes/webRoutes.js`, `apps/web/views/pages/index.ejs`, `apps/web/views/partials/topbar.ejs`
+  - `tests/app-regression.test.js`, `docs/stages/STAGE-03-DOCUMENT-ENGINE.md` (`Approved`), `docs/*.md`, `docs/FULL/*.md`
+- **Tests Performed & Results**:
+  - `npm test` (`node --test tests/*.test.js`): **PASS (`12/12` subtests passed, `0` failed)**
+  - `npm run build` & `npm run lint`: **PASS (`Syntax verified for 63 JavaScript modules.`)**
+  - `npm run db:migrate`: **PASS (`SQLite 3.54.1`, `appliedMigrations: 1`, `tableCount: 3`, `documentCount: 0`)**
+  - Core purity check (`grep` pada `packages/canvas-engine/src`): **PASS** (0 pemanggilan `document.`, `window.`, `ResizeObserver`, `requestAnimationFrame`)
+  - Live HTTP verification (`http://localhost:3000`): `/`, `/api/health` (`stage: "STAGE-04"`), `/api/documents`, `/packages/canvas-engine/src/*.js`, `/static/js/editor/viewport.js`, `/static/css/editor.css`, `/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png` -> `200 OK`
+  - Headless browser (`playwright` / `chromium`): **NOT PERFORMED** (binary tidak terinstal di kontainer)
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan pengguna atas **Stage 04 (`Ready for Review`)** sebelum memulai **Stage 05 — Selection Engine**.
+
+## Session 08 — 2026-12-27
+- **Development Stage**: `FULL TECHNICAL REBRANDING (Figmi → HF Fig)` *(tidak mengubah cakupan atau status Stage 04 `Ready for Review`; Stage 05 belum dimulai)*
+- **Objective**: Mengganti seluruh identitas teknis lama (`--figmi-*`, `.figmi-*`, `FIGMI_DB_PATH`, `./storage/figmi.db`, `legacyAppName`, `previousName`) menjadi **HF Fig** secara menyeluruh sambil memigrasikan database SQLite secara aman dan mendokumentasikan seluruh pengecualian secara transparan.
+- **Files Modified**:
+  - `16` CSS files under `apps/web/public/css/` (`--figmi-*` → `--hf-fig-*`, `.figmi-*` → `.hf-fig-*`)
+  - `11` EJS files under `apps/web/views/` (`figmi-*` → `hf-fig-*`, termasuk `figmi-modal-title` → `hf-fig-modal-title`)
+  - `apps/web/public/js/components/button.js` (`.figmi-btn` → `.hf-fig-btn`)
+  - `apps/server/src/config/env.js`, `drizzle.config.js`, `.env.example` (`HF_FIG_DB_PATH`, `./storage/hf-fig.db`, fallback sementara `FIGMI_DB_PATH`)
+  - `apps/server/src/services/workspaceService.js`, `packages/shared/src/index.js` (menghapus `legacyAppName` & `previousName`)
+  - Dokumentasi: `docs/{PROJECT,ARCHITECTURE,DATABASE,DESIGN_SYSTEM,DECISIONS,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/*.md`
+- **Database Migration**:
+  - `./storage/figmi.db` → `./storage/hf-fig.db` menggunakan `better-sqlite3` online `.backup()`.
+  - `PRAGMA integrity_check: ok`, `matchSchema: true`, `matchCounts: true`, `matchMigrations: true` (`36864` bytes).
+  - `./storage/figmi.db` dipertahankan utuh sebagai backup rollback.
+- **Explicit Exceptions**:
+  - `metadata.json` (`"name": "Figmi"`): pengecualian platform AI Studio (*never rename*).
+  - `FIGMI_DB_PATH` fallback di `env.js` & `drizzle.config.js`: kompatibilitas sementara di belakang `HF_FIG_DB_PATH`.
+  - `./storage/figmi.db`: backup rollback sampai penghapusan disetujui pengguna.
+  - Catatan sejarah `Figmi` dan negative regression guard `figmi-mark.svg` (`404`) di `tests/app-regression.test.js`.
+- **Next Recommended Action**: Tetap menunggu persetujuan pengguna atas **Stage 04 (`Ready for Review`)** sebelum memulai **Stage 05 — Selection Engine**.
+
+## Session 09 — 2026-12-27 *(stacking direction superseded by Session 10)*
+- **Development Stage**: `STAGE 04 DRAFT — LAYER ORDERING & reorderNode()`
+- **Objective**: Menambahkan `reorderNode()` dan regression tests awal. Aturan arah traversal pada draft ini (`index 0` pertama) **digantikan sepenuhnya oleh Session 10** sesuai koreksi final pengguna.
+- **Files Modified**:
+  - `packages/document-engine/src/engine.js` & `packages/document-engine/src/index.js` (menambah `reorderInList()` & ekspor `reorderNode()`)
+  - `tests/document-engine.test.js` (unit test `reorderNode()` clamping & error cases)
+- **Verification**:
+  - `npm test`: **PASS (`14/14` subtests passed, `0` failed)**
+
+## Session 10 — 2026-12-27
+- **Development Stage**: `STAGE 04 FINAL CORRECTION — LAYER STACKING ORDER (index 0 Frontmost)` *(status Stage 04 tetap `Ready for Review`; Stage 05 belum dimulai)*
+- **Objective**: Memperbaiki urutan visual objek di kanvas agar sesuai dengan panel Layers: **layer paling atas (`index 0`) dirender TERAKHIR / tampil paling depan**, dan **layer paling bawah (index terakhir) dirender PERTAMA / tampil paling belakang**, tanpa mengubah urutan data Document Engine (`rootNodeIds`, `childIds`).
+- **Files Modified**:
+  - `packages/canvas-engine/src/pageRenderer.js` (traversal `drawRootFrameLabels` & `renderPageTree` menjadi `length - 1` → `0`)
+  - `packages/canvas-engine/src/nodeRenderer.js` (parent dirender dulu, lalu children `FRAME`/`GROUP` dirender `length - 1` → `0`)
+  - `packages/canvas-engine/src/hitTest.js` (`visitFrontToBack` menelusuri `0` → `length - 1`, children sebelum parent, menghormati `FRAME.clipContent` & `visible !== false`)
+  - `packages/document-engine/src/engine.js` (hanya pembaruan komentar JSDoc `reorderNode()`; logika & urutan data tidak diubah)
+  - `packages/document-engine/src/initialDocument.js` (penyesuaian urutan sibling contoh bawaan `Noktura` agar teks/tombol berada di atas background buram)
+  - `tests/canvas-engine.test.js` (memperbarui regression tests untuk root overlap, parent sebelum children, nested `FRAME`/`GROUP`, clipped child overflow vs sibling luar frame, dan `reorderNode()` immediate redraw + hit-test sync)
+  - Dokumentasi: `docs/stages/STAGE-04-CANVAS-ENGINE.md`, `docs/{DECISIONS,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/{FULL-ARCHITECTURE,FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`14/14` subtests passed, `0` failed)**
+- **Next Recommended Action**: Menunggu persetujuan pengguna atas **Stage 04 (`Ready for Review`)** sebelum memulai **Stage 05 — Selection Engine**.
+
+## Session 11 — 2026-12-27
+- **Development Stage**: `PRE-STAGE 05 UX REFINEMENT — LEFT NAVIGATION REDESIGN & BOTTOM TOOLBAR COMPLETION` *(status Stage 04 tetap `Ready for Review`; Stage 05 belum dimulai)*
+- **Objective**: Mengubah rel kiri menjadi navigasi vertikal 3 tab (`File` [aktif default: collapsible `Pages` & `Layers` dari Document Engine], `Agent` [placeholder Gemini], `HTML to Design` [placeholder URL capture]), serta melengkapi bottom toolbar dengan seluruh 11 tool aktual, kategori, dan dropdown overflow yang terbuka ke atas tanpa terpotong viewport.
+- **Files Created/Modified**:
+  - Created: `packages/shared/src/tools.js`, `apps/web/views/components/bottom-toolbar-overflow.ejs`, `apps/web/public/js/components/bottomToolbar.js`, `tests/navigation-toolbar.test.js`
+  - Modified: `packages/shared/src/index.js`, `apps/web/routes/webRoutes.js`, `apps/web/views/partials/{svg-sprite,tool-rail,left-sidebar,bottom-toolbar,canvas-viewport}.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/public/js/core/{state,keyboard}.js`, `apps/web/public/js/components/{tabs,sidebar,toolbar}.js`, `apps/web/public/css/{tokens,layout,editor}.css`
+  - Docs: `docs/stages/STAGE-04-CANVAS-ENGINE.md`, `docs/{CHANGELOG,DEVELOPMENT_LOG,TESTING,ROADMAP}.md`, `docs/FULL/{FULL-PROJECT,FULL-ARCHITECTURE,FULL-FEATURES,FULL-CHANGELOG,FULL-TESTING,FULL-ROADMAP,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`17/17` subtests passed, `0` failed)**
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan pengguna atas **Stage 04 (`Ready for Review`)** sebelum memulai **Stage 05 — Selection Engine**.
+
+## Session 12 — 2026-12-27
+- **Development Stage**: `STAGE 05 — SELECTION ENGINE` (`Ready for Review`; Stage 04 `Approved`; Stage 06 belum dimulai)
+- **Objective**: Mengimplementasikan Selection Engine modular framework-agnostic (`packages/editor-core/src/`) yang terintegrasi penuh dengan Document Engine, Canvas Engine (`DEC-010` revised), Selection Overlay, Left Nav/Layers, Keyboard Nudge, dan Right Inspector.
+- **Files Created**:
+  - `packages/editor-core/src/selection/{transformMath,selectionBounds,selectionState,selectionOperations,marqueeSelection,moveOperation,resizeOperation,rotateOperation,selectionEngine}.js`
+  - `apps/web/public/js/editor/selectionOverlay.js`
+  - `tests/selection-engine.test.js`, `docs/stages/STAGE-05-SELECTION-ENGINE.md`
+- **Files Modified**:
+  - `packages/editor-core/src/index.js`
+  - `apps/web/public/js/core/{state,keyboard}.js`, `apps/web/public/js/editor/viewport.js`, `apps/web/public/js/components/{sidebar,inspector,toolbar}.js`
+  - `apps/web/views/partials/canvas-viewport.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/public/css/editor.css`
+  - `apps/server/src/services/workspaceService.js`, `apps/web/routes/webRoutes.js`, `tests/app-regression.test.js`
+  - Dokumentasi: `docs/{PROJECT,ROADMAP,ARCHITECTURE,DESIGN_SYSTEM,DECISIONS,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/*.md`
+- **Verification**:
+  - `npm test`: **PASS (`24/24` subtests passed, `0` failed)**
+  - Headless browser (`playwright` / `chromium`): **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan pengguna atas **Stage 05 (`Ready for Review`)** sebelum memulai **Stage 06 — Layers Panel**.
+
+## Session 13 — 2026-12-27
+- **Development Stage**: `STAGE 05 — BUG FIX & STABILIZATION` (`Ready for Review — Bug Fix & Stabilization Completed`; Stage 06 belum dimulai)
+- **Objective**: Memperbaiki tiga kelompok bug hasil review live preview Stage 05: (A) rotasi Frame menggandakan transform isi Frame, (B) context menu tidak tertutup saat klik area kosong/luar menu, dan (C) perilaku drag & pointer lifecycle tidak konsisten.
+- **Root Causes**:
+  - **Bug A**: `nodeRenderer.js` membiarkan rotasi container aktif saat menggambar anak yang disimpan dalam koordinat & rotasi absolut (`2×`/`3×` rotasi); `rotateOperation.js` memeriksa `snapshots.length === 1` saat Shift-snap sehingga Frame tunggal dengan anak tidak snap ke sudut absolut `15°`; `marqueeSelection.js` memakai kotak AABB tak-berotasi untuk `FRAME.clipContent`.
+  - **Bug B**: `contextMenu.js` hanya mendengarkan `mousedown`, yang dibatalkan oleh `event.preventDefault()` pada `pointerdown` di `viewport.js` (W3C Pointer Events spec); `Escape` hanya terpasang di `menuEl`.
+  - **Bug C**: Divergensi visual/hit-test akibat Bug A, ditambah `setPointerCapture` sebelum validasi gestur, tidak ada guard `event.ctrlKey`, `pending-move` tetap dibuat saat `Shift+Click` melakukan deselect, ketiadaan handler `lostpointercapture`/`window.blur` di `viewport.js` & `pan.js`, serta `syncLayersTree()` penuh di setiap tick drag di `sidebar.js`.
+- **Files Modified**:
+  - `packages/canvas-engine/src/nodeRenderer.js`
+  - `packages/editor-core/src/selection/{rotateOperation,marqueeSelection}.js`
+  - `apps/web/public/js/components/{contextMenu,sidebar}.js`, `apps/web/public/js/editor/{viewport,pan}.js`
+  - `tests/{selection-engine,app-regression}.test.js`
+  - Docs: `docs/stages/STAGE-05-SELECTION-ENGINE.md`, `docs/{CHANGELOG,DEVELOPMENT_LOG}.md`, `docs/FULL/{FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`28/28` tests, `0` failures)**
+  - `compile_applet` / `lint_applet`: **PASS (`77` JS modules verified)**
+  - `npm run db:migrate`: **PASS (`SQLite 3.54.1`, `1` migration, `3` tables intact)**
+  - Live HTTP port `3000`: **PASS (`200 OK`, `stage: "STAGE-05"`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Menunggu review manual & persetujuan eksplisit pengguna atas **Stage 05 (`Ready for Review — Bug Fix & Stabilization Completed`)** sebelum memulai **Stage 06 — Layers Panel**.
+
+## Session 14 — 2026-12-27
+- **Development Stage**: `STAGE 06 — LAYERS PANEL` (`Ready for Review`; Stage 05 `Approved`; Stage 07 belum dimulai)
+- **Objective**: Mengimplementasikan Layers Panel lengkap terintegrasi dengan Document Engine, Selection Engine, Canvas Engine (`DEC-010` revised), shared Context Menu, dan Keyboard Shortcuts.
+- **Files Created**:
+  - `packages/editor-core/src/layers/layerOperations.js`
+  - `apps/web/public/js/components/layersPanel.js`
+  - `tests/layers-panel.test.js`, `docs/stages/STAGE-06-LAYERS-PANEL.md`
+- **Files Modified**:
+  - `packages/document-engine/src/{engine,index}.js` (`renameNode`, `duplicateNode` descendant offset)
+  - `packages/editor-core/src/{index.js,selection/selectionState.js,selection/marqueeSelection.js}`
+  - `apps/web/public/js/components/{sidebar,contextMenu,inspector,toolbar}.js`, `apps/web/public/js/core/keyboard.js`, `apps/web/public/js/editor/viewport.js`
+  - `apps/web/public/css/{editor,components/menus}.css`
+  - `apps/web/views/partials/{svg-sprite,left-sidebar}.ejs`, `apps/web/views/components/context-menu.ejs`, `apps/web/views/pages/index.ejs`
+  - `apps/web/routes/webRoutes.js`, `apps/server/src/services/workspaceService.js`, `tests/app-regression.test.js`
+  - Docs: `docs/{PROJECT,ROADMAP,ARCHITECTURE,DECISIONS,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/*.md`
+- **Verification**:
+  - `npm test`: **PASS (`34/34` tests, `0` failures)**
+  - `compile_applet` & `lint_applet`: **PASS (`80` JavaScript modules verified)**
+  - `npm run db:migrate`: **PASS (`SQLite 3.54.1`, `1` migration, `3` tables intact)**
+  - Live HTTP port `3000`: **PASS (`14/14` endpoints `200 OK`, `stage: "STAGE-06"`, `app: "hf-fig"`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan eksplisit pengguna atas **Stage 06 (`Ready for Review`)** sebelum memulai **Stage 07 — Shapes & Drawing Tools**.
+
+## Session 15 — 2026-12-27
+- **Development Stage**: `STAGE 06.5 — WORKSPACE PANEL SYSTEM & BOTTOM TOOLBAR IMPROVEMENT` (`Ready for Review`; Stage 00–06 `Approved`; Stage 07 belum dimulai)
+- **Objective**: Menyelesaikan tiga peningkatan workspace pra-Stage 07 sesuai referensi visual `image_20023e48.png`: (1) collapse seluruh panel kiri/kanan + resizer secara menyeluruh dari satu toggle topbar, (2) resize independen panel kiri & kanan dengan persistensi `localStorage` dan clamping viewport, serta (3) split-button dropdown ke atas untuk 11 tool aktual pada bottom toolbar (`TOOLBAR_GROUPS`).
+- **Root Causes Found**:
+  - `sidebar:toggle-collapse` hanya memodifikasi `.hf-fig-sidebar`, meninggalkan `.hf-fig-tool-rail` (`56px`) dan `.hf-fig-inspector` (`244px`) tetap terlihat.
+  - Tidak tersedia handle resizer panel independen, persistensi lebar `localStorage`, maupun guard `role="separator"` di `keyboard.js`.
+  - Bug koersi `Number(null) === 0` pada draft awal `clampPanelWidth()` (tertangkap oleh `tests/workspace-panels.test.js`) diperbaiki dengan menolak `null`/`undefined`/`boolean`/string kosong secara eksplisit.
+  - Bottom toolbar belum mengelompokkan tool ke split button dengan dropdown ke atas; pill status topbar masih menampilkan `Stage 04`.
+- **Files Created**:
+  - `apps/web/public/js/core/workspaceLayout.js`
+  - `apps/web/views/components/bottom-toolbar-group-menu.ejs`
+  - `tests/workspace-panels.test.js`, `docs/stages/STAGE-06-5-WORKSPACE-PANEL-TOOLBAR.md`
+- **Files Modified**:
+  - `packages/shared/src/{tools,index}.js`
+  - `apps/web/public/js/core/{state,app,keyboard}.js`, `apps/web/public/js/components/{sidebar,bottomToolbar,toolbar}.js`, `apps/web/public/js/editor/viewport.js`
+  - `apps/web/routes/webRoutes.js`, `apps/web/views/pages/index.ejs`, `apps/web/views/partials/{bottom-toolbar,canvas-viewport,topbar,right-inspector,svg-sprite}.ejs`
+  - `apps/web/public/css/{layout,editor}.css`, `tests/navigation-toolbar.test.js`
+  - Docs: `docs/{ARCHITECTURE,DESIGN_SYSTEM,CHANGELOG,DEVELOPMENT_LOG,TESTING,DECISIONS}.md`, `docs/FULL/*.md`
+- **Verification**:
+  - `npm test`: **PASS (`38/38` tests, `0` failures, `5111.775551ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 82 JavaScript modules.`)**
+  - `npm run db:migrate`: **PASS (`SQLite 3.54.1`, `1` migration, `3` tables, `0` documents; zero schema changes)**
+  - `restart_dev_server`: **PASS**
+  - Live HTTP port `3000`: **PASS (`16/16` endpoints `200 OK`, `stage: "STAGE-06"`, `INLINE_STYLE: false`, `INLINE_ON: false`, `HAS_TOGGLE_WS: true`, `HAS_RESIZER_L: true`, `HAS_RESIZER_R: true`, `HAS_GROUP_MENU: true`, `HAS_CHECK_ICO: true`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan eksplisit pengguna atas **`WORKSPACE IMPROVEMENT — READY FOR REVIEW`** sebelum memulai **Stage 07 — Shapes & Drawing Tools**.
+
+## Session 16 — 2026-12-27
+- **Development Stage**: `STAGE 06.5 — WORKSPACE COLLAPSE CONTROL SIMPLIFICATION` (`[0.7.2]`, `Ready for Review`; Stage 00–06 `Approved`; Stage 07 belum dimulai)
+- **Objective**: Menghapus 2 tombol collapse duplikat (`left-sidebar.ejs` 3 tab header dan `tool-rail.ejs` footer) sehingga hanya tersisa **1 tombol utama** di Top Bar (`data-action="toggle-workspace"`), dengan satu state tunggal `state.workspaceCollapsed`, pergantian ikon `#ico-sidebar` ↔ `#ico-sidebar-expand`, tooltip dinamis live, dan `aria-controls` akurat.
+- **Files Modified**:
+  - Views/CSS: `apps/web/views/partials/{svg-sprite,topbar,tool-rail,left-sidebar,right-inspector}.ejs`, `apps/web/public/css/editor.css`
+  - Client JS: `apps/web/public/js/core/{state,workspaceLayout,app}.js`, `apps/web/public/js/components/{sidebar,toolbar,tooltip}.js`
+  - Tests: `tests/navigation-toolbar.test.js`, `tests/workspace-panels.test.js`
+  - Docs: `docs/stages/STAGE-06-5-WORKSPACE-PANEL-TOOLBAR.md`, `docs/{DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`, `docs/FULL/{FULL-CHANGELOG,FULL-TESTING,FULL-FEATURES,FULL-ARCHITECTURE,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`38/38` tests, `0` failures, `1590.69ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 82 JavaScript modules.`)**
+  - `restart_dev_server`: **PASS**
+  - Live HTTP port `3000`: **PASS (`rootStatus: 200`, `healthStatus: "ok"`, `toggleWorkspaceCount: 1`, `toggleSidebarCount: 0`, `hasExpandIcon: true`, `hasAriaControls: true`, `hasResizerLeft: true`, `hasResizerRight: true`, `hasInlineStyle: false`, `hasInlineHandler: false`, `hasLeftNavFooter: false`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Menunggu peninjauan dan persetujuan eksplisit pengguna atas **`READY FOR REVIEW`** sebelum memulai **Stage 07 — Shapes & Drawing Tools**.
+
+## Session 17 — 2026-12-27
+- **Development Stage**: `STAGE 07 — SHAPES & DRAWING TOOLS` (`[0.8.0]`, `Ready for Review`; Stage 00–06.5 `Approved`; Stage 08 belum dimulai)
+- **Runtime Policy**: `Node.js v22.24.0` (`npm 10.9.9`, `better-sqlite3 13.2.0`) aktif. Migrasi `Node.js v26.15.1 LTS` diverifikasi **BLOCKED** oleh platform Google AI Studio (non-root `uid=1000`, `/usr/local/bin` & `/usr/local/nodejs` read-only, tanpa `sudo`/version manager) dan dicatat sebagai **PENDING RUNTIME MIGRATION**.
+- **Objective**: Mengimplementasikan interactive drawing tools (**Rectangle**, **Ellipse**, **Line**, **Arrow**, **Frame**, **Section**) beserta live preview `setDraftNode()`, modifier keys (`Shift`, `Alt`), akurasi koordinat zoom/pan, `normalizedPoints` resize/hit-test parity, integrasi `DEC-010` (`index 0`), Layers Panel, Selection Engine, dan Inspector.
+- **Files Created**:
+  - `packages/editor-core/src/drawing/drawingOperations.js`
+  - `tests/drawing-tools.test.js`
+  - `docs/stages/STAGE-07-SHAPES-DRAWING-TOOLS.md`
+- **Files Modified**:
+  - `packages/editor-core/src/index.js`, `packages/document-engine/src/constants.js`, `packages/shared/src/tools.js`
+  - `packages/canvas-engine/src/{constants,shapeRenderer,nodeRenderer,pageRenderer,hitTest,renderer,canvasEngine}.js`
+  - `apps/web/public/js/editor/viewport.js`, `apps/web/public/js/components/{layersPanel,toolbar}.js`, `apps/web/public/css/editor.css`
+  - `apps/server/src/services/workspaceService.js`, `apps/web/routes/webRoutes.js`, `apps/web/views/pages/index.ejs`, `apps/web/views/partials/topbar.ejs`
+  - `tests/{navigation-toolbar,app-regression}.test.js`
+  - Docs: `docs/{PROJECT,ROADMAP,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,MASTER-PROJECT-CONTEXT}.md`
+- **Note**: Relokasi tombol tunggal `toggle-workspace` sejajar header `File` dan tampilan floating popup saat collapsed (menyerupai `.canvas-quick-zoom`) diselesaikan sebelum Stage 07 dan kini ikut dicatat pada changelog/roadmap.
+- **Verification**:
+  - `npm test`: **PASS (`44/44` tests, `0` failures, `2417.94ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 84 JavaScript modules.`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 07 — READY FOR REVIEW`** sebelum memulai Stage 08.
+
+## Session 18 — 2026-12-27
+- **Development Stage**: `STAGE 07 — UX REFINEMENT (RESIZE CURSOR & LINE/ARROW ENDPOINT EDITING)` (`[0.8.1]`, `Ready for Review`; Stage 08 belum dimulai)
+- **Objective**: Memperbaiki dua masalah UX dari Live Preview Stage 07 tanpa memulai Stage 08 atau mengubah numeric Properties Panel: (1) arah resize cursor mengikuti arah handle termasuk saat objek diputar dan tetap konsisten selama drag; (2) kontrol editing endpoint `start`/`end` independen untuk `LINE` dan `Arrow` menggunakan `normalizedPoints`.
+- **Files Created**:
+  - `packages/editor-core/src/selection/endpointOperation.js`
+  - `tests/stage07-ux-refinement.test.js`
+- **Files Modified**:
+  - `packages/editor-core/src/selection/selectionState.js`, `selectionBounds.js`, `selectionEngine.js`, `packages/editor-core/src/index.js`
+  - `apps/web/views/partials/canvas-viewport.ejs`, `apps/web/public/css/editor.css`
+  - `apps/web/public/js/editor/selectionOverlay.js`, `apps/web/public/js/editor/viewport.js`
+  - Docs: `docs/stages/STAGE-07-SHAPES-DRAWING-TOOLS.md`, `docs/{DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`, `docs/FULL/{FULL-CHANGELOG,MASTER-PROJECT-CONTEXT}.md`
+- **Note**: Prompt merujuk `docs/stages/STAGE-07.md`; dokumen resmi yang diperbarui adalah `docs/stages/STAGE-07-SHAPES-DRAWING-TOOLS.md` mengikuti konvensi penamaan repo.
+- **Verification**:
+  - `npm test`: **PASS (`54/54` tests, `0` failures, `2619.67ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 86 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables, `0` documents; tanpa perubahan skema)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 07 — READY FOR REVIEW`** sebelum memulai Stage 08.
+
+## Session 19 — 2026-12-27
+- **Development Stage**: `STAGE 07 — FINAL UX REFINEMENT: CUSTOM SVG RESIZE CURSOR` (`[0.8.2]`, `Ready for Review`; Stage 08 belum dimulai)
+- **Objective**: Mengganti cursor resize/rotate bawaan OS (`nwse-resize`, `nesw-resize`, `ew-resize`, `ns-resize`, `grab`/`grabbing`) dengan sistem custom SVG cursor presisi HF Fig yang mendukung sudut rotasi kontinu arbitrer tanpa mengubah fitur Line/Arrow Endpoint Editing maupun geometri resize.
+- **Files Created**:
+  - `packages/editor-core/src/selection/cursorSystem.js`
+  - `tests/stage07-custom-cursor.test.js`
+- **Files Modified**:
+  - `packages/editor-core/src/index.js`, `apps/web/public/css/editor.css`, `apps/web/public/js/editor/selectionOverlay.js`, `apps/web/public/js/editor/viewport.js`
+  - Docs: `docs/stages/STAGE-07-SHAPES-DRAWING-TOOLS.md`, `docs/{DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`, `docs/FULL/{FULL-CHANGELOG,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`59/59` tests, `0` failures, `4182.88ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 88 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables, `0` documents; tanpa perubahan skema)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 07 — READY FOR REVIEW`** sebelum memulai Stage 08.
+
+## Session 20 — 2026-12-27
+- **Development Stage**: `STAGE 08 — PROPERTIES PANEL (RIGHT INSPECTOR)` (`[0.9.0]`, **`Ready for Review`**; Stage 09 belum dimulai)
+- **Objective**: Mengubah Right Inspector menjadi Properties Panel interaktif penuh untuk mengedit `X`, `Y`, `W`, `H` (termasuk label scrub drag horizontal/vertikal dengan `Shift` `5×` & rollback), `R`, `Fill`, `Opacity`, `Stroke` (color, width, visibility), `Corner Radius`, `Clip` (`FRAME` only), aspect-ratio lock, serta dukungan multi-selection `Mixed` state tanpa mengubah skema SQLite atau merusak fitur Stage 07.
+- **Files Created**:
+  - `packages/editor-core/src/properties/propertyOperations.js`
+  - `tests/properties-panel.test.js`
+  - `docs/stages/STAGE-08-PROPERTIES-PANEL.md`
+- **Files Modified**:
+  - `packages/editor-core/src/index.js`, `apps/web/public/js/core/app.js`, `apps/web/public/js/components/{inspector,colorPicker,toolbar}.js`
+  - `apps/web/views/components/{input,color-control}.ejs`, `apps/web/views/partials/inspector/{position,dimensions,appearance,fill,stroke}.ejs`, `apps/web/views/partials/right-inspector.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/views/partials/topbar.ejs`
+  - `apps/web/public/css/components/{inputs,color-picker}.css`
+  - `apps/server/src/services/workspaceService.js`, `apps/web/routes/webRoutes.js`, `tests/app-regression.test.js`
+  - Docs: `docs/{PROJECT,ROADMAP,ARCHITECTURE,DESIGN_SYSTEM,DECISIONS,TESTING,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`68/68` tests, `0` failures, `2850.56ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 90 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables, `0` documents; tanpa perubahan skema)**
+  - Live HTTP port `3000`: **`10/10` `200 OK`** (`stage=STAGE-08`, `node=v22.24.0`, `inlineStyle=false`, `inlineOn=false`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 08 — READY FOR REVIEW`** sebelum memulai Stage 09.
+
+## Session 21 — 2026-12-27
+- **Development Stage**: `STAGE 08 — BUG FIX & REFINEMENT` (`[0.9.1]`, **`Ready for Review`**; Stage 09 belum dimulai)
+- **Objective**: Memperbaiki tiga bug Stage 08 sampai ke akar penyebab tanpa mengubah skema database atau merusak fitur Stage 00–07: (A) seluruh numeric scrubbing harus horizontal saja, (B) Aspect Ratio Lock harus berlaku di Canvas resize, dan (C) rotasi `FRAME`/`SECTION`/`GROUP` dari Inspector harus ikut memutar seluruh turunan tidak terkunci secara kaku.
+- **Files Modified**:
+  - `packages/editor-core/src/properties/propertyOperations.js`, `packages/editor-core/src/selection/resizeOperation.js`, `packages/editor-core/src/selection/selectionEngine.js`, `packages/editor-core/src/index.js`
+  - `apps/web/public/js/core/{state,app}.js`, `apps/web/public/js/editor/viewport.js`, `apps/web/public/js/components/inspector.js`
+  - `apps/web/views/partials/inspector/{position,dimensions,appearance,stroke}.ejs`, `apps/web/public/css/components/inputs.css`
+  - `tests/{properties-panel,app-regression}.test.js`
+  - Docs: `docs/stages/STAGE-08-PROPERTIES-PANEL.md`, `docs/{PROJECT,ROADMAP,DECISIONS,TESTING,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`70/70` tests, `0` failures, `3410.45ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 90 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables; zero schema changes)**
+  - Live HTTP port `3000`: **`10/10` `200 OK`** (`stage=STAGE-08`, `node=v22.24.0`, `scrubAxisX=8`, `scrubAxisY=0`, `inlineStyle=false`, `inlineOn=false`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 08 — READY FOR REVIEW`** sebelum memulai Stage 09.
+
+## Session 22 — 2026-12-27
+- **Development Stage**: `STAGE 08.1 — CONTINUOUS NUMERIC SCRUBBING` (`[0.9.2]`, **`Ready for Review`**; Stage 09 belum dimulai)
+- **Objective**: Memperbaiki seluruh 8 numeric scrubber di Right Inspector agar perubahan nilai berlangsung terus-menerus melewati batas kiri/kanan layar tanpa merusak `Shift` `5×`, sensitivitas properti (`strokeWidth` `0.5`, lainnya `1`), `Escape` rollback, maupun lifecycle pembersihan lock.
+- **Files Modified**:
+  - `apps/web/public/js/components/inspector.js` (Pointer Lock API `requestPointerLock()` + akumulasi horizontal `movementX` pada `document` `mousemove`, penuh cleanup pada `pointerup`/`mouseup`/`Escape` termasuk `pointerlockchange` eksternal/`pointercancel`/`window.blur`/`visibilitychange`/event workspace/`destroy()`, serta fallback otomatis `setPointerCapture` + `clientX` saat lock ditolak/tidak didukung)
+  - `tests/properties-panel.test.js` (penambahan test komprehensif Stage 08.1: multi-interval drag `+5000px`/`-6000px`, semua 8 properti, `Shift` `5×`, `Escape` via `pointerlockchange` & `keydown`, fast-click async cleanup, `pointerlockerror`/Promise rejection fallback, `visibilitychange`, `workspace:layout-changed`, `destroy()`)
+  - Docs: `docs/stages/STAGE-08-PROPERTIES-PANEL.md`, `docs/{PROJECT,ROADMAP,DECISIONS,TESTING,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`71/71` tests, `0` failures, `4080.34ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 90 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables; zero schema changes)**
+  - Live HTTP port `3000`: **`10/10` `200 OK`** (`stage=STAGE-08`, `node=v22.24.0`, `inspector.js` menyajikan `requestPointerLock`, `exitPointerLock`, `movementX`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 08 — READY FOR REVIEW`** sebelum memulai Stage 09.
+
+## Session 23 — 2026-12-27
+- **Development Stage**: `STAGE 08.2 — VISIBLE CURSOR EDGE WRAPPING` (`[0.9.3]`, **`Ready for Review`**; Stage 09 belum dimulai)
+- **Objective**: Mengatasi hilangnya kursor saat Pointer Lock numeric scrubbing dengan virtual `ew-resize` cursor SVG (`#hf-fig-scrub-cursor`) yang membungkus tepi kanan ↔ kiri layar secara mulus, tanpa lompatan nilai, flicker, dual cursor, gangguan vertikal, atau double counting, serta memperbaiki pembersihan listener elemen pada `controller.destroy()`.
+- **Files Modified**:
+  - `apps/web/views/components/scrub-cursor.ejs` (komponen baru SVG `24×24` horizontal double-headed arrow `#FFFFFF`/`#111318`, hotspot `(12, 12)`, root `[data-scrub-cursor][hidden]`)
+  - `apps/web/views/pages/index.ejs` (render `<%- include('../components/scrub-cursor') %>`)
+  - `apps/web/public/css/components/inputs.css` (`body.is-scrubbing-virtual { cursor: none !important }`, `.hf-fig-scrub-cursor` fixed/GPU-composited dengan `pointer-events: none !important` dan nol CSS transition)
+  - `apps/web/public/js/components/inspector.js` (helper `wrapViewportX`/`clampViewportY`/`syncVirtualCursorPosition`/`activateVirtualCursor`/`deactivateVirtualCursor`, exclusiveness native vs virtual cursor, pencegahan double-counting antara `pointermove` dan `mousemove`, `domUnsubscribers` via `addDomListener()` pada `destroy()`, dan `getVirtualCursorState()`)
+  - `tests/{properties-panel,app-regression}.test.js` (cakupan wrap kanan→kiri, kiri→kanan, multi-wrap `±2400px`, zero jump/flicker/dual-cursor, isolasi vertikal, fallback `setPointerCapture`, `Escape` cleanup, SSR & CSS contract)
+  - Docs: `docs/stages/STAGE-08-PROPERTIES-PANEL.md`, `docs/{PROJECT,ROADMAP,DECISIONS,TESTING,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Verification**:
+  - `npm test`: **PASS (`71/71` tests, `0` failures, `4645.82ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 90 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables; zero schema changes)**
+  - Live HTTP port `3000`: **`10/10` `200 OK`** (`stage=STAGE-08`, `node=v22.24.0`, `hasScrubCursor=true`, `inlineStyle=false`, `inlineOn=false`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 08 — READY FOR REVIEW`** sebelum memulai Stage 09.
+
+## Session 24 — 2026-12-27
+- **Development Stage**: `STAGE 09 — TEXT ENGINE` (`[0.10.0]`, **`Ready for Review`**; Stage 08 `Approved`; Stage 10 belum dimulai)
+- **Objective**: Mengimplementasikan **Text Engine** modular (`packages/text-engine/`) terintegrasi dengan Text tool (`T` click & drag), Inline DOM Text Editor (`textEditor.js`), Canvas 2D renderer (`renderTextNode`), Right Inspector formatting/typography/autoResize controls (`Mixed` + Pointer Lock scrubbing), Layers live name sync, dan persistensi JSON/SQLite `pages.nodes_json` tanpa mengubah skema database.
+- **Files Created**:
+  - `packages/text-engine/{package.json,src/{constants,validation,textFormatting,textModel,textMetrics,textLayout,textOperations,textSerialization,index}.js}`
+  - `apps/web/public/js/editor/textEditor.js`
+  - `apps/web/views/partials/inspector/{typography,text-format}.ejs`
+  - `tests/{text-engine,text-rendering,text-editor,text-persistence}.test.js`
+  - `docs/stages/STAGE-09-TEXT-ENGINE.md`
+- **Files Modified**:
+  - `package.json` (`0.10.0`), `packages/shared/src/tools.js` (`text` active), `packages/document-engine/src/{validation,engine,serialization,initialDocument}.js`
+  - `packages/canvas-engine/src/{shapeRenderer,nodeRenderer,pageRenderer,renderer,canvasEngine,index}.js`
+  - `packages/editor-core/src/{index.js,properties/propertyOperations.js,selection/resizeOperation.js}`
+  - `apps/web/public/js/core/{app,keyboard}.js`, `apps/web/public/js/editor/{viewport,pan}.js`, `apps/web/public/js/components/{inspector,layersPanel,toolbar}.js`
+  - `apps/web/views/partials/{canvas-viewport,right-inspector,topbar,inspector/dimensions,inspector/fill}.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/public/css/{editor,components/inputs}.css`
+  - `apps/server/src/services/workspaceService.js`, `apps/web/routes/webRoutes.js`, `tests/{app-regression,navigation-toolbar}.test.js`
+  - Docs: `docs/stages/{STAGE-08-PROPERTIES-PANEL,STAGE-09-TEXT-ENGINE}.md`, `docs/*.md`, `docs/FULL/*.md`
+- **Verification**:
+  - `npm test`: **PASS (`78/78` tests, `0` failures, `3105.35ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 104 JavaScript modules.`)**
+  - SQLite `integrity_check`: **PASS (`ok`, `SQLite 3.54.1`, `1` migration, `3` tables; zero schema changes)**
+  - Live HTTP port `3000`: **PASS (`200 OK`, `stage: "STAGE-09"`, `data-text-editor-overlay`, `/packages/text-engine/src/index.js`, `/static/js/editor/textEditor.js`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 09 — READY FOR REVIEW`** sebelum memulai Stage 10 — Undo/Redo.
+
+## Session 25 — 2026-12-27
+- **Development Stage**: `STAGE 10 — UNDO / REDO SYSTEM` (`[0.11.0]`, **`Ready for Review`**; Stage 11 belum dimulai)
+- **Objective**: Mengimplementasikan sistem Undo/Redo transaksional yang terpusat, bebas framework (`packages/editor-core/src/history/`), terintegrasi penuh dengan Document Engine, Selection Engine, Drawing Tools, Text Editor, Properties Inspector, Layers Panel, Topbar controls, dan keyboard shortcuts.
+- **Files Created**:
+  - `packages/editor-core/src/history/{historyConstants,historyErrors,historySnapshots,historyCommand,historyTransaction,historyManager,historyIntegration,index}.js`
+  - `tests/history-engine.test.js`
+  - `docs/stages/STAGE-10.md`
+- **Files Modified**:
+  - `package.json` (`0.11.0`), `packages/editor-core/src/{index.js,selection/selectionEngine.js}`, `packages/document-engine/src/engine.js`
+  - `apps/web/public/js/core/{state,app,keyboard}.js`, `apps/web/public/js/components/{toolbar,sidebar,layersPanel,inspector,colorPicker}.js`, `apps/web/public/js/editor/{textEditor,viewport}.js`
+  - `apps/web/views/partials/topbar.ejs`, `apps/web/views/pages/index.ejs`, `apps/web/routes/webRoutes.js`, `apps/server/src/services/workspaceService.js`
+  - `tests/app-regression.test.js`, Docs (`docs/stages/STAGE-10.md`, `docs/{PROJECT,ROADMAP,ARCHITECTURE,DECISIONS,DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`)
+- **Bugs Caught & Fixed During Verification**:
+  - `structuredClone` `DataCloneError` from storing `documentEngine` inside `cmd.metadata` for nudge coalescing — replaced with pure command-level `merge()` closure.
+  - Clock drift in nudge coalescing — defaulted `command.timestamp` to `null` so injected `clock()` governs coalescing windows.
+  - `updateNode()` leaving `undefined` own-property keys in `metadata` — updated metadata merge to `delete` keys explicitly set to `undefined`.
+- **Verification**:
+  - `npm test`: **PASS (`87/87` tests, `0` failures, `4385.49ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 113 JavaScript modules.`)**
+  - SQLite (`./storage/hf-fig.db`): **PASS (`integrity_check: ok`, 4 tables including `__drizzle_migrations`, zero schema changes)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 10 — READY FOR REVIEW`** sebelum memulai Stage 11.
+
+## Session 26 — 2026-12-27
+- **Development Stage**: `STAGE 10.5 — MULTI-USER AUTHENTICATION, ADMIN MANAGEMENT, FILE MANAGEMENT & PUBLIC LANDING PAGE` (`[0.12.0]`, **`Ready for Review`**; Stage 10 `Approved`; Stage 11 belum dimulai)
+- **Objective**: Mengimplementasikan autentikasi multi-user yang dikelola admin (tanpa registrasi publik), konsol admin RBAC, workspace file & folder terisolasi per user, autosave dokumen ber-revisi (`409`), aset terproteksi, dan public landing page independen HF Fig.
+- **Files Created**:
+  - `database/migrations/0001_overrated_husk.sql`, `scripts/bootstrap-admin.js`, `./storage/hf-fig.db.stage10.bak`
+  - `apps/server/src/security/crypto.js`, `apps/server/src/middleware/{auth,rateLimit}.js`
+  - `apps/server/src/services/{audit,auth,admin,project}Service.js`, `apps/server/src/controllers/{auth,admin,project,asset}Controller.js`
+  - `apps/web/public/css/site.css`, `apps/web/public/js/core/autosave.js`, `apps/web/public/js/pages/{auth,files,admin}.js`
+  - `apps/web/views/partials/{workspace-sidebar,admin-header}.ejs`, `apps/web/views/pages/{landing,setup,login,forbidden,files,file-new,settings,admin-dashboard,admin-users,admin-user-create,admin-user-detail}.ejs`
+  - `tests/helpers/testServer.js`, `tests/{stage10-5-auth-admin,stage10-5-files-autosave}.test.js`
+  - `docs/stages/STAGE-10.5.md`
+- **Files Modified**:
+  - `package.json` (`0.12.0`, `admin:bootstrap`), `database/schema/index.js` (7 tabel)
+  - `apps/server/src/{app,config/env,database/client,middleware/errorHandler,routes/apiRoutes,services/workspaceService,controllers/healthController}.js`
+  - `apps/web/routes/webRoutes.js`, `apps/web/views/{layouts/head,partials/topbar,pages/index,pages/not-found}.ejs`, `apps/web/public/css/reset.css`, `apps/web/public/js/{core/app,core/keyboard,components/toolbar}.js`
+  - `tests/{app-regression,navigation-toolbar,stage07-custom-cursor,stage07-ux-refinement,drawing-tools,text-persistence}.test.js`
+  - Docs (`docs/stages/STAGE-10.5.md`, `docs/{PROJECT,ROADMAP,ARCHITECTURE,DATABASE,DECISIONS,DEVELOPMENT_LOG,CHANGELOG,TESTING}.md`, `docs/FULL/*.md`)
+- **Bugs Caught & Fixed During Verification**:
+  - `projectService.js` menggunakan `engine.store` pada `exportPageNodesJson`/`importPageNodesJson` — diperbaiki memakai method public `engine.exportPageNodesJson()` / `engine.importPageNodesJson()`, sekaligus me-rekey ID dokumen/halaman/node template `showcase` agar unik di SQLite.
+  - Socket HTTP keep-alive Node 22 menahan `server.close()` pada helper tes — ditambahkan `server.closeIdleConnections?.()` & `server.closeAllConnections?.()`.
+  - `scripts/bootstrap-admin.js` mengimpor `runMigrations` dari `migrate.js` — disederhanakan memakai `getDatabase()` yang otomatis menjalankan migrasi Drizzle.
+  - `tests/text-persistence.test.js` `:memory:` DDL diselaraskan dengan kolom Stage 10.5; `tests/stage10-5-files-autosave.test.js` disesuaikan signature objek `recordCreateNode()` & `deserialized.document.id`; `tests/navigation-toolbar.test.js` diverifikasi terhadap ID unik SSR + urutan nama `DEC-010`.
+- **Verification**:
+  - `npm test`: **PASS (`92/92` tests, `0` failures, `~7.7s`)**
+  - `npm run lint`: **PASS (`Syntax verified for 132 JavaScript modules.`)**
+  - `npm run db:migrate && npx drizzle-kit check`: **PASS (`SQLite 3.54.1`, `2` migrations, `7` tables)**
+  - `scripts/bootstrap-admin.js` (isolated `/tmp` DB): **PASS**
+  - SQLite `./storage/hf-fig.db`: **PASS (`integrity_check: ok`, `foreign_key_check: []`)**
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 10.5 — READY FOR REVIEW`** sebelum memulai Stage 11.
+
+## Session 27 — 2026-12-27
+- **Development Stage**: `STAGE 10.6 — ROUTING & PROJECT IDENTITY STABILIZATION` (`[0.12.1]`, **`Ready for Review`**; Stage 10.5 `Approved`; Stage 10.7 / Stage 11 belum dimulai)
+- **Objective**: Memperbaiki konsistensi refresh SSR lintas route, perilaku redirect pengguna yang sudah login, sanitasi `next` & `?from=`, serta identitas URL project permanen berbasis `documents.id` (`doc_<uuid>`) tanpa mengubah skema database atau data legacy.
+- **Root Causes Found**:
+  - Tidak ada redirect `#capabilities`, `pushState`/`replaceState`, `<meta refresh>`, maupun service worker di codebase; `#capabilities` hanya anchor internal di `landing.ejs:12`, dan `localStorage` hanya menyimpan lebar panel editor (`workspaceLayout.js`).
+  - Cacat aktual: `GET /` merender landing page bagi user login tanpa `no-store`; `workspace-sidebar.ejs` punya tautan `<a href="/">Home</a>`; fallback auth/error mengarah ke `/files` bukan `/files/recent`; `sanitizeNextUrl()` belum memblokir control chars, `/%2f`, `/%5c`, cross-origin parse, `/setup`, `/api`, bare `/`, dan `#fragment`; tombol back editor di-hardcode `/files`; `createProject()`/`duplicateProject()` menurunkan `slug` dari judul awal.
+- **Files Created**:
+  - `tests/stage10-6-routing-identity.test.js`
+  - `docs/stages/STAGE-10.6.md`
+- **Files Modified**:
+  - `apps/server/src/middleware/{auth,errorHandler}.js`, `apps/server/src/controllers/{authController,projectController}.js`, `apps/server/src/services/projectService.js`
+  - `apps/web/routes/webRoutes.js`, `apps/web/views/partials/{workspace-sidebar,topbar}.ejs`, `apps/web/views/pages/{not-found,files,index}.ejs`, `apps/web/public/js/{pages/files,core/autosave,components/toolbar}.js`
+  - `tests/stage10-5-files-autosave.test.js`, Docs (`docs/stages/STAGE-10.6.md`, `docs/{ROADMAP,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`)
+- **Bugs Caught & Fixed During Verification**:
+  - `tests/stage10-6-routing-identity.test.js` mengimpor langsung `toolbar.js` yang mereferensikan `/packages/shared/src/index.js` — diperbaiki memakai loader `data:` URL dengan rewrite `pathToFileURL()` mengikuti konvensi `tests/history-engine.test.js`.
+- **Verification**:
+  - `npm test`: **PASS (`99/99` tests, `0` failures, `8648.51ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 133 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - SQLite read-only checks: `./storage/hf-fig.db` (`integrity_check: ok`, `foreign_key_check: []`, `HF Project` / `slug: untitled-49bbdd22` / `revision: 13` utuh) & `./storage/hf-fig.db.stage10.bak` (`integrity_check: ok`, `foreign_key_check: []`, `0` docs)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 10.6 — READY FOR REVIEW`** sebelum melanjutkan ke stage berikutnya.
+
+## Session 28 — 2026-12-27
+- **Development Stage**: `STAGE 10.6.1 — PERSISTENT URL FRAGMENT & REFRESH CORRECTION` (`[0.12.2]`, **`Ready for Review`**; Stage 10.6 tetap belum `Approved`; Stage 10.7 / Stage 11 belum dimulai)
+- **Objective**: Menghilangkan bug fragment `#capabilities` yang masih terbawa ke `/files/recent#capabilities` setelah login/redirect/refresh tanpa menghapus anchor `#capabilities` di landing page publik.
+- **Root Cause Found**:
+  - Tidak ada JS yang menambahkan `#capabilities`; `#capabilities` hanya ada di `landing.ejs:12` dan `:115`.
+  - Penyebab aktual adalah propagasi fragment pada HTTP redirect sesuai **RFC 9110 §15.4 / WHATWG Fetch Standard §4.4**: ketika browser di `/#capabilities` menerima `302 Location: /files/recent` tanpa fragment eksplisit, browser otomatis mewarisi `#capabilities` menjadi `/files/recent#capabilities`, dan refresh pada URL yang sudah terlanjur memuat fragment akan tetap mempertahankannya karena fragment tidak pernah dikirim dalam request HTTP.
+- **Files Created**:
+  - `apps/web/public/js/core/urlCleanup.js`
+  - `tests/stage10-6-1-fragment-correction.test.js`
+  - `docs/stages/STAGE-10.6.1.md`
+- **Files Modified**:
+  - `apps/server/src/middleware/auth.js` (`withEmptyFragment`, `redirectWithoutFragment`), `apps/server/src/controllers/authController.js`, `apps/web/routes/webRoutes.js`
+  - `apps/web/views/layouts/head.ejs`, `apps/web/views/pages/landing.ejs` (`allowLandingFragments: true`)
+  - `tests/stage10-6-routing-identity.test.js`, Docs (`docs/stages/STAGE-10.6.1.md`, `docs/{ROADMAP,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`)
+- **Verification**:
+  - `npm test`: **PASS (`102/102` tests, `0` failures, `13162.36ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 135 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`, `HF Project` / `revision: 14` utuh) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`, `0` docs)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti dan menunggu persetujuan eksplisit pengguna atas **`STAGE 10.6 & 10.6.1 — READY FOR REVIEW`**.
+
+## Session 29 — 2026-12-27
+- **Development Stage**: `STAGE 10.6.2 — REFRESH PRESERVATION AUDIT & REGRESSION VERIFICATION` (`[0.12.3]`, **`Ready for Review`**; Stage 10.6 & 10.6.1 belum `Approved`; Stage 10.7 / Stage 11 belum dimulai)
+- **Objective**: Menginvestigasi laporan regresi bahwa refresh pada `/files/trash`, `/files/settings`, `/files/folder/*`, `/files/project/:id`, dan `/admin/users` kembali ke `/files/recent`.
+- **Root Cause Proven**:
+  - Audit source code dan pengujian HTTP langsung (server live `127.0.0.1:3000` unauthenticated + `withIsolatedServer` authenticated) membuktikan **nol bug redirect** pada server Express, middleware auth/RBAC, catch-all route, maupun `urlCleanup.js`.
+  - Seluruh 9 rute terautentikasi mengembalikan `200 OK` (`Location: null`, `Cache-Control: no-store`) pada GET awal dan refresh berulang tanpa duplikasi atau perubahan `revision`. Satu-satunya redirect ke `/files/recent#` adalah `GET /` untuk pengguna login.
+  - Gejala selalu kembali ke `/files/recent` terjadi saat pengguna menekan tombol **Refresh pada toolbar preview iframe Google AI Studio**, yang memuat ulang `src` awal iframe (`/`) sehingga memicu redirect `GET /` → `/files/recent#` → dibersihkan `urlCleanup.js` menjadi `/files/recent`.
+  - Tidak ada perubahan kode produksi atau workaround buatan (`sessionStorage`/dll.) karena akar masalah bukan berasal dari server atau JS aplikasi.
+- **Files Created / Modified**:
+  - Created: `tests/stage10-6-2-refresh-preserve.test.js`
+  - Updated: `docs/stages/{STAGE-10.6,STAGE-10.6.1}.md`, `docs/{ROADMAP,DEVELOPMENT_LOG,CHANGELOG}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`105/105` tests, `0` failures, `18184.31ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 136 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`, `audit_logs: 23`, `HF Project` / `revision: 14` utuh) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`, `0` docs)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`Ready for Review`**; pengguna memverifikasi refresh langsung di tab browser baru (`F5`/`Ctrl+R`) dengan checklist Live Preview.
+
+## Session 30 — 2026-12-27
+- **Development Stage**: `STAGE 10.7 — ACCOUNT DROPDOWN & GLOBAL DROPDOWN STANDARDIZATION` (`[0.13.0]`, **`Ready for Review`**; baseline Stage 10.6, 10.6.1 & 10.6.2 kini `Approved`; Stage 10.8 / 10.9 / 11 belum dimulai)
+- **Objective**: Mengimplementasikan Account Dropdown di sidebar workspace (`Account Settings`, RBAC `Admin Console`, CSRF POST `Log Out`) serta menstandarkan seluruh komponen dropdown & 15 `<select>` native menjadi UI custom berbasis token `--hf-fig-*`.
+- **Files Created**:
+  - `apps/web/public/js/core/dropdownBootstrap.js`
+  - `tests/stage10-7-dropdowns.test.js`
+  - `docs/stages/STAGE-10.7.md`
+- **Files Modified**:
+  - `apps/web/public/css/components/dropdowns.css`
+  - `apps/web/views/components/dropdown.ejs`
+  - `apps/web/public/js/components/dropdown.js`
+  - `apps/web/views/partials/workspace-sidebar.ejs`
+  - `apps/web/views/layouts/head.ejs`
+  - `apps/web/public/js/core/app.js`, `apps/web/public/js/components/inspector.js`, `apps/web/public/js/pages/files.js`
+  - Docs: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`110/110` tests, `0` failures, `11131.57ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 138 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - Inline attr scan (`apps/web/views`): **`CLEAN_VIEWS`** (nol inline `style=` / `on*=`)
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`, `2` migrations, `users: 2`, `user_sessions: 1`, `folders: 1`, `documents: 2`, `pages: 2`, `assets: 0`, `audit_logs: 26`) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.7 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 31 — 2026-12-27
+- **Development Stage**: `STAGE 10.8 — FILES WORKSPACE UX` (`[0.14.0]`, **`Ready for Review`**; baseline Stage 10.7 kini `Approved`; Stage 10.9 / Stage 11 belum dimulai)
+- **Objective**: Menyelaraskan Files Workspace (`/files*`) dengan UI3 Dark Mode `--hf-fig-*`, menyederhanakan kartu/baris project ke 4 field (`Name`, `Last Modified`, `Created`, `Active in File`), memindahkan aksi project & folder ke custom context menu klik kanan (termasuk modal `Move Folder`), memindahkan pencarian ke Live Search Popup tepat di bawah Account Dropdown, memperbaiki alignment `No folders yet`, dan memperhalus kontrol Grid/List.
+- **Files Created**:
+  - `apps/web/public/js/components/workspaceSearch.js`
+  - `tests/stage10-8-files-workspace.test.js`
+  - `docs/stages/STAGE-10.8.md`
+- **Files Modified**:
+  - `apps/server/src/services/projectService.js`, `apps/server/src/controllers/projectController.js`, `apps/web/routes/webRoutes.js`
+  - `apps/web/public/js/components/dropdown.js`, `apps/web/public/js/core/dropdownBootstrap.js`
+  - `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/views/pages/files.ejs`
+  - `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Docs: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`116/116` tests, `0` failures, `17253.14ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 140 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - Inline attr scan (`apps/web/views`): **`CLEAN_VIEWS`**
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.8 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 32 — 2026-12-27
+- **Development Stage**: `STAGE 10.8 — UI REFINEMENT: GRID METADATA & ACTIVE STATE` (`[0.14.0]`, **`Ready for Review`** — sebelum Stage 10.8 Approval; Stage 10.9 / Stage 11 belum dimulai)
+- **Objective**: Menyederhanakan kartu project **Grid View** menjadi hanya **Project Name** dan **Relative Activity Time** (`Edited ...` / `Viewed ...` dari `documents.updated_at` dan `documents.last_opened_at` tanpa mutasi timestamp saat render workspace), serta mengganti kolom ke-4 **List View** dari `Active in File` menjadi **`Active State`** berbasis data nyata `is_trashed`/`documents.status` (fallback `—`, tanpa memakai `pages.name` maupun status presence palsu).
+- **Files Modified**:
+  - `apps/server/src/services/projectService.js` (`parseValidTimestamp`, `formatRelativeTime`, `formatRelativeActivity`, `resolveProjectActiveState`, `PROJECT_ACTIVE_STATE_MAP`)
+  - `apps/web/routes/webRoutes.js` (`buildFilesViewModel` dengan `activityLabel`, `activeStateLabel`, dan single `now` konsisten)
+  - `apps/web/views/pages/files.ejs` (Grid 2-baris `.ws-project-activity`; List kolom ke-4 `Active State`)
+  - `apps/web/public/css/site.css` (`.ws-project-activity`, perampingan `.ws-project-body`, hapus `.ws-project-meta-*` yang tidak terpakai)
+  - `tests/stage10-8-files-workspace.test.js` (perbarui assertions Grid/List & tambah 2 test unit/integrasi mencakup 15 skenario refinement + non-mutating `last_opened_at`)
+  - Docs: `docs/stages/STAGE-10.8.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`118/118` tests, `0` failures, `13498.93ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`140` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - Inline attr scan (`apps/web/views`): **`CLEAN_VIEWS`**
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.8 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 33 — 2026-12-27
+- **Development Stage**: `STAGE 10.8 — REFINEMENT: ACTIVE IN (LAST ACTIVE PAGE) & PERMANENT FOLDER URL IDENTITY` (`[0.14.0]`, **`Ready for Review`** — sebelum Stage 10.8 Approval; Stage 10.9 / Stage 11 belum dimulai)
+- **Objective**: Mengganti kolom ke-4 List View dari `Active State` menjadi **`Active in`** yang menampilkan `pages.name` dari page terakhir yang diedit atau dilihat (`documents.active_page_id`, fallback `—`, persistensi langsung saat pindah page di editor), serta memigrasikan identitas URL folder menjadi format permanen **`/files/f/fld_<identifier>`** dengan `302` compatibility redirect pada `/files/folder/:folderSlug` tanpa perubahan skema database.
+- **Files Modified**:
+  - `apps/server/src/services/projectService.js` (`FOLDER_ID_PATTERN`, `isValidFolderIdentifier`, `formatFolderUrl`, `getFolderByIdentifier`, `duplicateFolder`, `resolveProjectActiveIn`, `PROJECT_SELECT_SQL` + `activePageName`, `getProjectForEditor` activePageId sync, `duplicateProject` activePageId cleanup)
+  - `apps/server/src/middleware/auth.js` (`sanitizeWorkspaceReturnUrl` mendukung `/files/f/fld_<identifier>` + legacy fallback)
+  - `apps/web/routes/webRoutes.js` (`GET /files/f/:folderId`, `302` compatibility pada `GET /files/folder/:folderSlug`, form & editor `defaultBackUrl` ke `/files/f/:folderId`, `activeInLabel` di `buildFilesViewModel`)
+  - `apps/web/public/js/components/sidebar.js` & `apps/web/public/js/core/autosave.js` (no-op guard pada klik page aktif & immediate `saveNow()` saat `page:changed`)
+  - `apps/web/views/pages/files.ejs`, `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/public/js/pages/files.js` (`Active in` column, seluruh link/breadcrumb/card/sidebar/context-menu folder memakai `/files/f/fld_...`)
+  - `tests/stage10-{5-files-autosave,6-routing-identity,6-1-fragment-correction,6-2-refresh-preserve,8-files-workspace}.test.js` (`121/121` PASS)
+  - Docs: `docs/stages/STAGE-10.8.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`121/121` tests, `0` failures, `15045.15ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`140` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`, zero schema changes)**
+  - Inline attr scan (`apps/web/views`): **`CLEAN_VIEWS`**
+  - SQLite read-only: `./storage/hf-fig.db` (`integrity: ok`, `fk: []`) & `./storage/hf-fig.db.stage10.bak` (`integrity: ok`, `fk: []`)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.8 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 34 — 2026-12-28
+- **Development Stage**: `STAGE 10.8 — REFINEMENT: FOLDER HIERARCHY, CASCADING TRASH, WORKSPACE SIDEBAR & SORTING SYSTEM` (`package.json: 0.12.0`, **`Ready for Review`** — sebelum Stage 10.8 Approval; Stage 10.9 / Stage 11 belum dimulai)
+- **Objective**: Mengimplementasikan lifecycle Trash/Restore/Delete Forever & Duplicate folder secara atomik dan rekursif (migrasi inkremental `0002_folder_trash_lifecycle.sql`), mengganti daftar folder sidebar kiri menjadi pohon folder root-only yang dapat diperluas/diciutkan per user (`folderTree.js`), mengunci urutan halaman `/files/recent` berdasarkan `last_opened_at DESC` tanpa kontrol sort, serta menstandarisasi sistem sorting 6 opsi (`Name`, `Date Created`, `Last Modified`) memakai komponen dropdown Stage 10.7 hanya pada `All Files` dan `Folder`.
+- **Files Created / Modified**:
+  - DB: `database/schema/index.js`, `database/migrations/0002_folder_trash_lifecycle.sql`, backup `./storage/hf-fig.db.stage10-8-pre-migration.bak`
+  - Backend: `apps/server/src/services/projectService.js`, `apps/server/src/controllers/projectController.js`, `apps/server/src/routes/apiRoutes.js`, `apps/server/src/middleware/auth.js`, `apps/web/routes/webRoutes.js`
+  - Frontend: `apps/web/views/components/dropdown.ejs`, `apps/web/public/css/components/dropdowns.css`, `apps/web/public/js/components/folderTree.js` (baru), `apps/web/public/js/core/dropdownBootstrap.js`, `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/views/pages/files.ejs`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Tests: `tests/stage10-7-dropdowns.test.js`, `tests/stage10-8-files-workspace.test.js` (`126/126` PASS)
+  - Docs: `docs/stages/STAGE-10.8.md`, `docs/DATABASE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`126/126` tests, `0` failures, `22067.35ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`141` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - Inline attr scan (`apps/web/views`): **`CLEAN_VIEWS`**
+  - SQLite read-only (`./storage/hf-fig.db`, `.stage10.bak`, `.stage10-8-pre-migration.bak`): `integrity_check: ok`, `foreign_key_check: []`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.8 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 35 — 2026-12-28
+- **Development Stage**: `STAGE 10.9 — ADMIN CONSOLE UI ALIGNMENT` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.8 `Approved`; Stage 10.10 belum dimulai)
+- **Objective**: Menyelaraskan seluruh tampilan Admin Console (`/admin`, `/admin/users`, `/admin/users/create`, `/admin/users/:id`) dengan layout sidebar kiri dan design system UI3 Dark milik Files Workspace tanpa mengubah skema DB, fitur admin, maupun proteksi RBAC/CSRF.
+- **Files Created / Modified / Removed**:
+  - Added: `apps/web/views/partials/admin-sidebar.ejs`, `tests/stage10-9-admin-ui-alignment.test.js`, `docs/stages/STAGE-10.9.md`
+  - Modified: `apps/web/views/pages/{admin-dashboard,admin-users,admin-user-create,admin-user-detail}.ejs`, `apps/web/public/css/site.css`
+  - Removed: `apps/web/views/partials/admin-header.ejs`
+  - Docs: `docs/stages/STAGE-10.9.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`129/129` tests, `0` failures, `0` skipped, `17523.69ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`142` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - Inline attr scan (`apps/web/views/`): **`CLEAN_VIEWS`**
+  - SQLite read-only (`./storage/hf-fig.db`): `integrity_check: 'ok'`, `foreign_key_check: []`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.9 — READY FOR REVIEW`** dan menunggu persetujuan eksplisit sebelum memulai Stage 10.10.
+
+## Session 36 — 2026-12-28
+- **Development Stage**: `STAGE 10.10 — FILES WORKSPACE MULTI-SELECT & PROJECT URL IDENTITY` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.9 `Approved`; Stage 10.11 `Planned` belum dimulai)
+- **Objective**: Mengimplementasikan multi-select ala file manager desktop (Grid & List) beserta drag marquee di `/files` dan `/files/f/fld_<id>`, serta mengubah prefix canonical URL project dari `doc_` menjadi `design_` tanpa mengubah `documents.id` / `documents.slug` di SQLite.
+- **Files Created / Modified**:
+  - Added: `tests/stage10-10-multiselect-url-identity.test.js`, `docs/stages/STAGE-10.10.md`
+  - Modified (App): `apps/server/src/services/projectService.js`, `apps/server/src/controllers/projectController.js`, `apps/web/routes/webRoutes.js`, `apps/web/public/js/components/workspaceSearch.js`, `apps/web/views/pages/files.ejs`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Modified (Tests): `app-regression.test.js`, `navigation-toolbar.test.js`, `stage07-custom-cursor.test.js`, `stage07-ux-refinement.test.js`, `stage10-5-files-autosave.test.js`, `stage10-6-1-fragment-correction.test.js`, `stage10-6-2-refresh-preserve.test.js`, `stage10-6-routing-identity.test.js`, `stage10-7-dropdowns.test.js`, `stage10-8-files-workspace.test.js`
+  - Modified (Docs): `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/TESTING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/CHANGELOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`134/134` tests, `0` failures, `0` skipped, `26321.85ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`143` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - SQLite read-only (`./storage/hf-fig.db`): `integrity_check: 'ok'`, `foreign_key_check: []`, `7` dokumen & `7` halaman tetap `doc_<UUID>`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.10 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 37 — 2026-12-28
+- **Development Stage**: `STAGE 10.10 REFINEMENT — RECENT MULTI-SELECT, PROJECT DRAG & DROP & CANONICAL UUID URLS` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.9 `Approved`; Stage 10.11 `Planned` belum dimulai)
+- **Objective**: Memperluas multi-select ke `/files/recent` sambil menjaga single-click buka langsung dan urutan terkunci `last_opened_at DESC`, menambahkan Drag & Drop project (single & multi-select) ke folder sidebar via transaksi atomik `POST /api/projects/move` dengan live DOM/counter update, serta menstandarkan URL canonical menjadi `/files/design/:uuid` dan `/files/folder/:uuid` dengan redirect `302` URL lama tanpa mengubah primary key database `doc_<UUID>` / `fld_<UUID>`.
+- **Files Modified**:
+  - Backend: `apps/server/src/services/projectService.js`, `apps/server/src/controllers/projectController.js`, `apps/server/src/routes/apiRoutes.js`, `apps/server/src/middleware/auth.js`, `apps/web/routes/webRoutes.js`
+  - Frontend: `apps/web/views/pages/files.ejs`, `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/public/js/components/workspaceSearch.js`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Tests: `tests/stage10-10-multiselect-url-identity.test.js`, `tests/stage10-5-files-autosave.test.js`, `tests/stage10-6-1-fragment-correction.test.js`, `tests/stage10-6-2-refresh-preserve.test.js`, `tests/stage10-6-routing-identity.test.js`, `tests/stage10-8-files-workspace.test.js`
+  - Docs: `docs/stages/STAGE-10.10.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/TESTING.md`, `docs/CHANGELOG.md`, `docs/DEVELOPMENT_LOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`136/136` tests, `0` failures, `0` cancelled, `0` skipped, `22834.51ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`143` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - SQLite read-only (`./storage/hf-fig.db`): `integrity_check: 'ok'`, `foreign_key_check: []`, `5` dokumen (`doc_<UUID>`), `1` folder (`fld_<UUID>`), `5` halaman, `0` aset
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.10 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 38 — 2026-12-28
+- **Development Stage**: `STAGE 10.10 REFINEMENT 2 — DRAG & DROP FIX, MULTI-SELECT CONTEXT ACTIONS & FILE EXPLORER WORKSPACE UI` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.9 `Approved`; Stage 10.11 `Planned` belum dimulai)
+- **Objective**: Memperbaiki kegagalan Project Drag & Drop akibat konflik HTML5 native drag/text selection, menambahkan multi-select context menu batch actions pada active views dan Trash View tanpa bulk action toolbar, serta menyelaraskan UI File Explorer (Folders dulu baru Designs, hapus group headings, unified List `Type` column, dan SVG icons konsisten).
+- **Files Modified**:
+  - Backend: `apps/server/src/services/projectService.js` (`sortFoldersForWorkspace`, `cloneProjectRecord`, `duplicateProjectsBatch`, `trashProjectsBatch`, `restoreTrashBatch`, `permanentlyDeleteTrashBatch`), `apps/server/src/controllers/projectController.js`, `apps/server/src/routes/apiRoutes.js`, `apps/web/routes/webRoutes.js`
+  - Frontend: `apps/web/views/pages/files.ejs`, `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Tests: `tests/stage10-10-multiselect-url-identity.test.js`, `tests/stage10-8-files-workspace.test.js`
+  - Docs: `docs/stages/STAGE-10.10.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/CHANGELOG.md`, `docs/DEVELOPMENT_LOG.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`139/139` tests, `0` failures, `0` cancelled, `0` skipped, `20300.35ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`143` JS modules verified)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - SQLite read-only (`./storage/hf-fig.db`): `integrity_check: 'ok'`, `foreign_key_check: []`, `2` users, `2` folders (`fld_<UUID>`), `6` dokumen (`doc_<UUID>`), `6` halaman, `0` aset
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.10 — READY FOR REVIEW`** dan menunggu persetujuan pengguna beserta verifikasi manual Live Preview.
+
+## Session 39 — 2026-12-28
+- **Development Stage**: `STAGE 10.11 — LANDING PAGE REDESIGN` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.10 `Approved`; Stage 11 `Planned` belum dimulai)
+- **Objective**: Redesign menyeluruh public landing page HF Fig (`GET /`) agar selaras dengan bahasa desain UI3 Dark (`--hf-fig-*`), responsif, aksesibel, SEO-ready, tanpa mengubah stack arsitektur, autentikasi, RBAC, workspace, editor, maupun database.
+- **Files Created**:
+  - `apps/web/public/css/landing.css` (`.lp-*`, token UI3 Dark `--hf-fig-*`, breakpoints `1120px`/`960px`/`768px`/`560px`, `overflow-x: clip`, `text-wrap: balance`, `prefers-reduced-motion`, `.lp-studio-frame { margin: 0; }`)
+  - `apps/web/public/js/pages/landing.js` (ES Module eksklusif `/`: mobile drawer, 4-tab keyboard-navigable showcase, smooth anchor scroll, `IntersectionObserver` subtle reveal)
+  - `tests/stage10-11-landing-page.test.js` (3 suite uji guest render, SEO/OG/Twitter/JSON-LD, isolasi CSS/JS, anchor, dynamic copyright, post-setup `/setup` hiding, authenticated `GET /` redirect, `/admin` RBAC, `prefers-reduced-motion`)
+  - `docs/stages/STAGE-10.11.md`
+- **Files Modified**:
+  - `apps/web/views/layouts/head.ejs` (prop opsional `isLanding`, `metaDescription`, `ogType`, `structuredDataJson`; memuat `landing.css` & `landing.js` eksklusif `/` dan mengecualikan CSS/JS workspace/editor/`urlCleanup.js`/`dropdownBootstrap.js` di `/`)
+  - `apps/web/views/pages/landing.ejs` (redesign 6 section: 3-zone header + mobile drawer, Hero + UI3 Dark editor preview, 4-tab Product Showcase, asymmetric bento Capabilities `#capabilities`, 4-step Workflow `#workflow`, Self-Hosted Foundation `#architecture`/`#deployment`, Closing CTA, footer copyright dinamis)
+  - `apps/server/src/controllers/authController.js` (passing `title`, `metaDescription`, `structuredDataJson` `WebApplication` aman, dan `currentYear`)
+  - `apps/web/public/css/site.css` (menghapus aturan lama `.landing-*`)
+  - `tests/stage10-6-routing-identity.test.js` (memperbarui asersi regex headline menjadi `/Precision vector and interface design/`)
+  - Docs: `docs/stages/STAGE-10.11.md`, `docs/{ROADMAP,ARCHITECTURE,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-TESTING,FULL-ARCHITECTURE,FULL-DESIGN-SYSTEM,FULL-FEATURES,FULL-PROJECT,MASTER-PROJECT-CONTEXT,README}.md`
+- **Verification**:
+  - `npm test`: **PASS (`146/146` tests, `0` fail, `0` cancelled, `0` skipped, `0` todo, `18949.72ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 145 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - SQLite (`./storage/hf-fig.db`): `PRAGMA integrity_check: 'ok'`, `PRAGMA foreign_key_check: []` (zero schema changes)
+  - Live HTTP (`http://localhost:3000`): `200 /`, `200 /login`, `302 /setup`, `200 /api/health`, `200 /static/css/landing.css`, `200 /static/js/pages/landing.js`, `200 /static/css/site.css`, `200 /assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 10.11 — READY FOR REVIEW`** dan menunggu persetujuan eksplisit pengguna beserta verifikasi manual Live Preview sebelum memulai Stage 11.
+
+## Session 40 — 2026-12-28
+- **Development Stage**: `STAGE 11 — DATABASE & PERSISTENCE EXTENSIONS` (`package.json: 0.12.0`, **`Ready for Review`**; Stage 10.11 `Approved`; Stage 12 `Planned` belum dimulai)
+- **Objective**: Memperkuat integritas persistensi SQLite & Drizzle ORM, menambahkan indeks performa query workspace/aset via migrasi inkremental `0003`, menyediakan utilitas online backup/verify/restore/health/prune-session, menambahkan API manajemen aset proyek terproteksi dengan validasi ketat, serta memperbaiki flaky HTML-entity decode pada test Stage 10.11 tanpa mengubah stack maupun `package.json: 0.12.0`.
+- **Backup Terverifikasi Pra-Stage-11**:
+  - `storage/backups/hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db` (+ `.manifest.json`), `176128` bytes, SHA-256 `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`, terverifikasi `valid: true`, `checksumMatch: true`, `rowCountsMatch: true`, `integrityOk: true`, `foreignKeyViolations: 0`, `3` migrasi.
+- **Files Created**:
+  - `apps/server/src/database/maintenance.js` (`inspectDatabaseHealth`, `pruneExpiredSessions`, `createDatabaseBackup`, `verifyDatabaseBackup`, `restoreDatabaseBackup`)
+  - `scripts/db-maintenance.js` (CLI `check`, `backup`, `verify`, `restore --confirm-restore`)
+  - `apps/server/src/services/assetService.js` (`MAX_ASSET_BYTES = 2 MiB`, strict MIME allowlist PNG/JPEG/WebP/GIF, magic-byte check, SVG `415` reject, UUID disk path via `resolveSafeStoragePath`, atomic disk→DB rollback, reference-counted delete, audit logs `asset_uploaded`/`asset_deleted`)
+  - `database/migrations/0003_stage11_persistence_indexes.sql` (+ `meta/` snapshot/journal via `drizzle-kit generate`)
+  - `tests/stage11-database-persistence.test.js` (4 suite uji upgrade `0000`→`0003`, backup/verify/tamper/restore/prune, persistence hardening, protected asset APIs)
+  - `docs/stages/STAGE-11.md`
+- **Files Modified**:
+  - `database/schema/index.js` (3 indeks: `documents_user_trashed_folder_idx`, `documents_user_trashed_opened_idx`, `assets_storage_path_idx`)
+  - `apps/server/src/controllers/assetController.js` (`apiListProjectAssets`, `apiUploadProjectAsset`, `apiDeleteAsset`; `getProtectedAsset` dipertahankan)
+  - `apps/server/src/routes/apiRoutes.js` (`GET/POST /api/projects/:slug/assets`, `DELETE /api/assets/:id`)
+  - `apps/server/src/services/projectService.js` (`CORRUPT_PAGE_DATA` guard saat clone, persistensi atomik fallback 0-page di `getProjectForEditor`, pre-check `409 PAGE_ID_CONFLICT` + preservasi `pages.created_at` + normalisasi `backgroundColor`/`metadata` saat save, transactional `renameProject` & `moveProject`)
+  - `package.json` (menambahkan scripts `db:check` dan `db:backup`; `"version": "0.12.0"` tidak diubah)
+  - `tests/stage10-11-landing-page.test.js` (fix decode `&amp;` pada password sementara EJS di test)
+  - Docs: `docs/stages/STAGE-11.md`, `docs/{ROADMAP,DATABASE,DECISIONS,ARCHITECTURE,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/FULL/{FULL-DATABASE,FULL-ROADMAP,FULL-ARCHITECTURE,FULL-CHANGELOG,FULL-TESTING,FULL-PROJECT,FULL-DESIGN-SYSTEM,FULL-FEATURES,MASTER-PROJECT-CONTEXT,README}.md`
+- **Notes & Findings**:
+  - Drift historis FK `0001_overrated_husk.sql` (SQLite `NO ACTION` vs Drizzle `RESTRICT`/`SET NULL` pada `documents.user_id`, `documents.folder_id`, `assets.user_id`) didokumentasikan (`DEC-021`) tanpa rebuild tabel destruktif; ditegakkan secara atomik di transaksi service.
+  - `health.stage` sengaja dipertahankan `'STAGE-10.5'` untuk kompatibilitas kontrak `tests/app-regression.test.js`.
+  - Backup historis (`figmi.db`, `hf-fig.db.stage10.bak`, `hf-fig.db.stage10-8-pre-migration.bak`) tidak ditemukan di `/storage/` saat audit; backup terverifikasi aktif adalah `hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db`.
+- **Verification**:
+  - `npm test`: **PASS (`150/150` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `25294.61ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 149 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - `npm run db:migrate && npm run db:check`: **`healthy: true`**, `SQLite 3.54.1`, `WAL`, `foreignKeysEnabled: true`, `integrity_check: ok`, `foreignKeyViolations: []`, `appliedMigrationCount: 4`, `tableCount: 7`, row counts `users: 1`, `user_sessions: 0`, `folders: 0`, `documents: 0`, `pages: 0`, `assets: 0`, `audit_logs: 2`
+  - Live HTTP (`http://127.0.0.1:3000`): `200 /api/health` (`appliedMigrations: 4`, `tableCount: 7`, `storage.ready: true`), `200 /`, `200 /login`, `302 /setup`, `401 /api/projects`, `401 /api/projects/doc_fake/assets`, `401 /api/assets/ast_fake`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 11 — READY FOR REVIEW`** dan menunggu persetujuan eksplisit pengguna beserta verifikasi manual Live Preview sebelum memulai Stage 12.
+
+## Session 41 — 2026-12-28
+- **Development Stage**: `STAGE 11.1 (READ-ONLY AUDIT) & STAGE 11.2 — BASELINE ACCEPTANCE & FINALIZATION` (`package.json: 0.12.0`, **`Ready for Final Review`**; Stage 10.11 `Approved`; Stage 12 `Planned` belum dimulai)
+- **Keputusan Pemilik Proyek (Opsi B / `DEC-022`)**:
+  - Database aktif `/app/applet/storage/hf-fig.db` (`1` admin aktif, `0` user sessions, `0` folders, `0` documents, `0` pages, `0` assets, `2` audit logs, `4` migrasi) **diterima sebagai baseline baru HF Fig**.
+  - Database historis environment sebelumnya (`2 users / 2 folders / 6 documents / 6 pages`) tidak ditemukan karena `storage/` di-ignore Git saat fork/materialisasi ulang workspace; **bukan** hasil restore dan **tidak** terbukti hilang akibat migrasi Stage 11.
+- **Files Modified**:
+  - `apps/server/src/services/assetService.js` (tolak konflik `mimeType` vs `dataUriMime` dengan `400 ASSET_MIME_MISMATCH`)
+  - `apps/server/src/storage/paths.js` (tolak karakter backslash `\` di `resolveSafeStoragePath()` agar path traversal gaya Windows diblokir di host POSIX/Linux)
+  - `tests/stage11-database-persistence.test.js` (menambahkan suite Stage 11.2 mencakup 13 kasus keamanan/boundary/legacy-owner/rollback cleanup Asset API)
+  - Docs: `docs/{PROJECT,DECISIONS,DATABASE,CHANGELOG,DEVELOPMENT_LOG,TESTING}.md`, `docs/stages/STAGE-11.md`, dan seluruh `docs/FULL/*` termasuk `MASTER-PROJECT-CONTEXT.md` (menambahkan strategi persistent storage & recovery self-hosted)
+- **Verification**:
+  - `npm test`: **PASS (`151/151` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `25450.91ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 149 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - `npm run db:check` (read-only): **`healthy: true`**, `SQLite 3.54.1`, `WAL`, `foreignKeysEnabled: true`, `integrity_check: ok`, `foreignKeyViolations: []`, `appliedMigrationCount: 4`, `tableCount: 7`, row counts tidak berubah (`users: 1`, `user_sessions: 0`, `folders: 0`, `documents: 0`, `pages: 0`, `assets: 0`, `audit_logs: 2`)
+  - Backup verify (`storage/backups/hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db`): `valid: true`, `byteSize: 176128`, SHA-256 `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`, `checksumMatch: true`, `rowCountsMatch: true`
+- **Next Recommended Action**: Disetujui secara resmi pada Session 42 (`STAGE 11 — APPROVED`).
+
+## Session 42 — 2026-12-28
+- **Development Stage**: `STAGE 11 — FINAL APPROVAL` (`package.json: 0.12.0`, **`APPROVED`**; Stage 11.1 audit selesai; Stage 11.2 finalisasi baseline selesai; `DEC-022` diterima; Stage 12 `Planned` / belum dimulai)
+- **Perubahan**: Sinkronisasi status dokumentasi saja (tanpa perubahan source code, database, schema, migration, backup, dependency, atau konfigurasi runtime).
+- **Fakta Dipertahankan**: `package.json: 0.12.0`, `151/151` tests PASS, `149` modul JS, migrasi `0000`–`0003`, baseline DB aktif (`1` admin, `0` sessions, `0` folders, `0` documents, `0` pages, `0` assets, `2` audit logs), `DEC-022` diterima (data historis `2/2/6/6` ditandai sebagai historical snapshot dan tidak dipulihkan), backup checksum `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`, persistent storage eksternal wajib untuk deployment self-hosted, FK drift historis dicatat via `DEC-021`, `Node.js v26.15.1` masih `PENDING`.
+- **Dokumen Diperbarui**: `docs/{PROJECT,ROADMAP,CHANGELOG,DEVELOPMENT_LOG,TESTING,DATABASE,DECISIONS}.md`, `docs/stages/STAGE-11.md`, dan seluruh `docs/FULL/*` termasuk `MASTER-PROJECT-CONTEXT.md`.
+- **Next Recommended Action**: Menunggu instruksi pemilik proyek sebelum memulai **Stage 12 — File Management**.
+
+## Session 43 — 2026-12-28
+- **Development Stage**: `STAGE 12.1 — FILE LIFECYCLE CONSISTENCY, INLINE RENAME & AUDIT PARITY` (`package.json: 0.12.0`, **`READY FOR REVIEW`**; Stage 11 `APPROVED`; Stage 12.2–12.4 `PLANNED — NOT STARTED`)
+- **Files Modified**:
+  - `apps/server/src/services/projectService.js` (`renameFolder`/`moveFolder`/`trashProject`/`restoreProject` transactional + `recordAuditLog()`; `renameProject`/`moveProject` stop bump `revision` + `recordAuditLog()`; Trash guards `409 PROJECT_TRASHED` / `409 PROJECT_NOT_TRASHED`; `saveProjectDocument()` uses `getProjectByIdentifier()` + preserves DB `title` & `metadata_json.folder` via `parseJsonSafe()`; `cloneProjectRecord()` uses `generateEntityId('page')`; `permanentlyDeleteProject`/`permanentlyDeleteFolder`/`permanentlyDeleteTrashBatch`/`emptyUserTrash` handle legacy `user_id IS NULL` assets with ref-count safety + forced-delete audit `*_forced` with `forced`/`wasTrashed`)
+  - `apps/server/src/controllers/projectController.js` (`apiUpdateProject` uses `getProjectByIdentifier()`; removed unused `getProjectBySlug` import; explicit `forced` passed to `permanentlyDeleteProject` and `permanentlyDeleteFolder`)
+  - `apps/web/views/partials/topbar.ejs`, `apps/web/public/css/editor.css`, `apps/web/public/js/components/toolbar.js`, `apps/web/public/js/core/autosave.js` (accessible inline rename trigger/input/feedback without inline styles/handlers; `Escape` cancel guard before `blur`; server-first confirmation before local title update; `doc:renamed` & `doc:title-synced` sync `doc.name` without calling `markDirty()`)
+  - `tests/stage12-file-management.test.js` (new 7-suite regression suite covering Stage 12.1 scenarios A–I)
+  - `tests/stage10-6-routing-identity.test.js`, `tests/stage11-database-persistence.test.js` (updated revision assertions to match Stage 12.1 metadata-does-not-bump-revision semantics)
+- **Verification**:
+  - `npm test`: **PASS (`158/158` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `35980.73ms`)** including independent Stage 12.1 final verification audit assertions (anti-circular/trashed folder guards, `wasTrashed: true` forced delete, content save persistence vs concurrent rename/move, two-tab genuine content conflict without silent overwrite, cleanup-failure DB consistency, and inline rename `blur`/loading/network-error states)
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`150` JavaScript modules)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - Active DB read-only check (`storage/hf-fig.db`): `integrity_check: ok`, `fk: []`, `migrations: 4`, counts unchanged (`users: 1, sessions: 1, folders: 0, documents: 1, pages: 1, assets: 0, audit_logs: 4`)
+  - Backup SHA-256 verified: `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`
+- **Next Recommended Action**: Disetujui oleh pemilik proyek (`STAGE 12.1 — APPROVED`), dilanjutkan ke Session 44 (Stage 12.2).
+
+## Session 44 — 2026-12-28
+- **Development Stage**: `STAGE 12.2 — PROJECT THUMBNAIL GENERATION & PREVIEW` (`package.json: 0.12.0`, **`READY FOR REVIEW`**; Stage 12.1 `APPROVED`; Stage 12.3–12.4 `PLANNED — NOT STARTED`)
+- **Objective**: Membangun sistem generasi thumbnail otomatis (`640×400`, `16:10`, WebP/PNG ≤ `512 KiB`) dari snapshot dokumen terisolasi tanpa memengaruhi state editor atau autosave, endpoint terlindungi `PUT/GET /api/projects/:slug/thumbnail`, guard *stale-revision* persisten tanpa migrasi DB baru, preview Grid View dengan fallback SVG CSP-safe, serta cleanup pasca-commit pada seluruh lifecycle hapus/purge.
+- **Files Created**:
+  - `packages/canvas-engine/src/thumbnailRenderer.js` (`renderSnapshotThumbnail`, `renderEmptyThumbnailScene`, `computeTreeBounds`, `computeThumbnailCamera`, `createThumbnailScheduler`, `cloneDocumentSnapshot`)
+  - `apps/web/public/js/core/thumbnailGenerator.js` (`encodeCanvasToThumbnailPayload`, `generateThumbnailPayloadFromSnapshot`, `initThumbnailSync`)
+  - `apps/server/src/services/thumbnailService.js` (`saveProjectThumbnail`, `getProjectThumbnailForServe`, `unlinkUnusedThumbnailPaths`, magic-byte detector, `_thumbnail` zero-migration metadata guard)
+  - `apps/server/src/controllers/thumbnailController.js` (`apiGetProjectThumbnail`, `apiPutProjectThumbnail`)
+  - `tests/stage12-2-thumbnails.test.js` (7 suite unit/integration/concurrency/cleanup/UI)
+- **Files Modified**:
+  - `packages/canvas-engine/src/index.js`, `apps/server/src/routes/apiRoutes.js`, `apps/server/src/services/{projectService,adminService}.js`, `apps/web/routes/webRoutes.js`
+  - `apps/web/public/js/core/{autosave,app}.js`, `apps/web/views/pages/files.ejs`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Docs: `docs/stages/STAGE-12.md`, `docs/{ROADMAP,DECISIONS,TESTING,CHANGELOG,DEVELOPMENT_LOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,MASTER-PROJECT-CONTEXT}.md`
+- **Bugs Caught & Fixed During Verification**:
+  - `renderSnapshotThumbnail()` awalnya memanggil `isolatedEngine.getPageRenderTree(page.id)` (tertangkap unit test); diperbaiki ke `isolatedEngine.getNodeTree(page.id)`.
+  - `tests/stage12-2-thumbnails.test.js` belum meng-`await createManagedUser()` (memicu async teardown error); diperbaiki plus mengganti password sementara user kedua sebelum pengujian isolasi `404`.
+- **Verification**:
+  - `npm test`: **PASS (`165/165` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `35248.55ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 155 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - Active DB read-only check (`storage/hf-fig.db`): `integrity_check: ok`, `fk: []`, `migrations: 4`, `docs: { cnt: 1, withThumb: 0 }` (untouched)
+  - Storage dirs (`storage`, `assets`, `backups`, `thumbnails`): all present; backup SHA-256 unchanged (`7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`)
+- **Next Recommended Action**: Disetujui oleh pemilik proyek (`STAGE 12.2 — APPROVED`), dilanjutkan ke Session 45 (Stage 12.3).
+
+## Session 45 — 2026-12-28
+- **Development Stage**: `STAGE 12.3 — EXPLORER UX, SEARCH SCOPE & BATCH PARITY` (`package.json: 0.12.0`, **`READY FOR REVIEW`**; Stage 12.1–12.2 `APPROVED`; Stage 12.4 `PLANNED — NOT STARTED`)
+- **Objective**: Menyempurnakan konsistensi Explorer UX, scope & isolasi pencarian (Live Search + SSR `?q=`), paritas single-action dan batch-action (mixed/folder batch `Move`, child-first `restoreTrashBatch`, pelestarian `metadata_json._thumbnail`), sinkronisasi dinamis sidebar folder tree & modal `<select>`, pintasan keyboard (`Shift+Click`, `Ctrl/Cmd+A`, `F2`), serta indikator loading/recovery batch tanpa memulai scope Stage 12.4 (`webRoutes.js` SSR error/redirect & `maintenance.js` orphan CLI).
+- **Files Created**:
+  - `tests/stage12-3-explorer-search-batch.test.js` (6 suite unit/integration/security/frontend/CSP)
+- **Files Modified**:
+  - Backend: `apps/server/src/services/projectService.js` (`buildHierarchicalFolders`, `buildSidebarFolderSummaryList`, `searchWorkspace`, `listUserProjects`, `moveFoldersBatch`, `trashFolder`, `restoreTrashBatch`, `sidebarFolders`/`folderCounts`), `apps/server/src/controllers/projectController.js` (`apiListProjects` + `no-store`), `apps/web/routes/webRoutes.js` (`buildFilesViewModel` `hierarchyFolders` + scoped `?q=`)
+  - Frontend: `apps/web/views/partials/workspace-sidebar.ejs`, `apps/web/public/js/components/workspaceSearch.js`, `apps/web/views/pages/files.ejs`, `apps/web/public/js/pages/files.js`, `apps/web/public/css/site.css`
+  - Tests: `tests/stage10-10-multiselect-url-identity.test.js` (updated Stage 10.10 line 1445 mixed Move assertion from `hidden: true` to `hidden: false` / `'Move 7 items'`)
+  - Docs: `docs/stages/STAGE-12.md`, `docs/{ROADMAP,TESTING,CHANGELOG,DEVELOPMENT_LOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-FEATURES,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Bugs Caught & Fixed During Implementation/Verification**:
+  - Missing closing brace `}` in `applyMoveSuccessToDom` (`apps/web/public/js/pages/files.js:2388`) closing `if (movedFolderIds.size > 0)` — diperbaiki dan diverifikasi via `lint_applet` & unit test DOM sync.
+  - Updated legacy mixed-selection Move hidden expectation in `tests/stage10-10-multiselect-url-identity.test.js:1445–1447` sesuai perubahan spec Stage 12.3.
+- **Verification**:
+  - `npm test`: **PASS (`171/171` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `27596.10ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 156 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine`)**
+  - `npm run db:check` (read-only on `storage/hf-fig.db`): `healthy: true`, `SQLite 3.54.1`, `WAL`, `foreignKeysEnabled: true`, `integrityOk: true`, `foreignKeyViolations: []`, `appliedMigrationCount: 4`, `tableCount: 7`, `tableCounts`: `{ users: 2, user_sessions: 1, folders: 0, documents: 0, pages: 0, assets: 0, audit_logs: 6 }`
+  - Backup SHA-256 verified (`storage/backups/hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db`): `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`
+  - Live HTTP (`http://127.0.0.1:3000`): `200 /api/health`, `302 /files` -> `/login?next=%2Ffiles#`, `401 /api/projects?view=trash&q=test`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Disetujui oleh pemilik proyek (`STAGE 12.3 — APPROVED`), dilanjutkan ke Session 46 (Stage 12.4).
+
+## Session 46 — 2026-12-28
+- **Development Stage**: `STAGE 12.4 — STORAGE CLEANUP, RECONCILIATION & WORKSPACE ERROR HANDLING` (`package.json: 0.12.0`, **`READY FOR REVIEW`**; Stage 12.1–12.3 `APPROVED`; Stage 13–19 `PLANNED — NOT STARTED`)
+- **Objective**: Menyelesaikan SSR workspace inline error handling, konsistensi redirect & navigasi subfolder UUID kanonik, pemulihan penuh state `formSubmitting` & modal async, logging/retry cleanup file pasca-commit, serta CLI audit & rekonsiliasi orphan file (`storage-audit`, `storage-reconcile`, `storage-restore-quarantine`).
+- **Files Created**:
+  - `tests/stage12-4-storage-error-handling.test.js` (5 suite uji SSR/redirect, modal/form recovery, audit storage, reconciliation/race/quarantine-restore & CLI)
+- **Files Modified**:
+  - Backend: `apps/web/routes/webRoutes.js`, `apps/server/src/services/{projectService,thumbnailService,adminService}.js`, `apps/server/src/database/maintenance.js`, `scripts/db-maintenance.js`, `package.json` (`db:storage-audit`, `db:storage-reconcile`)
+  - Frontend: `apps/web/views/pages/files.ejs`, `apps/web/public/css/site.css`, `apps/web/public/js/pages/files.js`
+  - Docs: `docs/stages/STAGE-12.md`, `docs/{ROADMAP,TESTING,CHANGELOG,DEVELOPMENT_LOG}.md`, `docs/FULL/{FULL-ROADMAP,FULL-CHANGELOG,FULL-FEATURES,FULL-TESTING,MASTER-PROJECT-CONTEXT}.md`
+- **Bugs Caught & Fixed During Verification**:
+  - `sanitizePreservedSearch()` di `webRoutes.js` sempat mengurutkan ulang parameter query sehingga mengubah `?layout=list&sort=title#` menjadi `?sort=title&layout=list#` (tertangkap regresi Stage 10.8 test #126). Diperbaiki dengan iterasi `incoming.entries()` untuk mempertahankan urutan asli.
+  - `initWorkspaceContextMenus()` di `files.js` memanggil `on(window, ...)` tanpa guard `typeof window !== 'undefined'`; sudah diberi guard agar aman di unit test Node.
+- **Verification**:
+  - `npm test`: **PASS (`176/176` tests, `0` failed, `0` cancelled, `0` skipped, `0` todo, `28843.14ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 157 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS**
+  - `npm run db:check` (read-only on `storage/hf-fig.db`): `healthy: true`, `SQLite 3.54.1`, `4` migrations, `7` tables, `integrity: ok`, `fk: 0`, `0` invalid JSON
+  - `npm run db:storage-audit` & `storage-reconcile --dry-run`: `readOnly: true`, `healthy: true`, `0` orphans/dangling/missing/invalid, `0` actions
+  - Backup SHA-256 verified (`storage/backups/hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db`): `7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad`
+  - Live HTTP (`http://127.0.0.1:3000`): `200 /api/health`, `200 /`, `200 /login`, `302 /files` -> `/login?next=%2Ffiles`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 12.4 — READY FOR REVIEW`** dan menunggu review Live Preview serta persetujuan eksplisit pemilik proyek sebelum memulai Stage 13.
+
+## Session 47 — 2026-12-28
+- **Development Stage**: `STAGE 13 — ADVANCED GRAPHICS` (`package.json: 0.13.0`, **`READY FOR REVIEW`**; Stage 12 `APPROVED`; Stage 14–19 `PLANNED — NOT STARTED`)
+- **Objective**: Mengimplementasikan 5 fitur grafis tingkat lanjut Stage 13 secara nyata, terintegrasi, serializable, dan undoable/redoable: (1) Bézier Pen Tool & vector path editing, (2) Boolean operations (`UNION`/`SUBTRACT`/`INTERSECT`/`EXCLUDE`), (3) Masking (`DEC-010`), (4) Gradient fills (`GRADIENT_LINEAR`/`GRADIENT_RADIAL` multi-stop), dan (5) Image node fills (`IMAGE` dengan proteksi `409 ASSET_IN_USE`).
+- **Files Created**:
+  - `packages/graphics-engine/src/{constants,vectorPath,booleanOps,fills,masking,index}.js`
+  - `packages/editor-core/src/vector/vectorEditSession.js`
+  - `packages/editor-core/src/graphics/graphicsOperations.js`
+  - `apps/web/views/partials/inspector/graphics.ejs`
+  - `apps/web/public/js/editor/{imageCache,vectorOverlay}.js`
+  - `apps/web/public/js/components/graphicsInspector.js`
+  - `tests/stage13-{bezier,boolean,masking,gradient,image-fill}.test.js`
+  - `docs/stages/STAGE-13.md`
+- **Files Modified**:
+  - Core & Server: `packages/document-engine/src/{constants,validation,serialization,engine}.js`, `packages/canvas-engine/src/{constants,styleResolver,clipping,shapeRenderer,nodeRenderer,pageRenderer,hitTest,renderer,canvasEngine}.js`, `packages/editor-core/src/{index,history/historyConstants,history/historySnapshots,properties/propertyOperations,selection/resizeOperation,selection/selectionEngine}.js`, `packages/shared/src/tools.js`, `apps/server/src/services/assetService.js`, `package.json` (`0.13.0`)
+  - Web UI: `apps/web/views/partials/{svg-sprite,canvas-viewport,right-inspector,inspector/fill}.ejs`, `apps/web/views/components/context-menu.ejs`, `apps/web/public/js/{core/state,core/keyboard,core/app,editor/viewport,components/contextMenu,components/layersPanel,components/sidebar}.js`, `apps/web/public/css/editor.css`
+  - Tests & Docs: `tests/navigation-toolbar.test.js` (`pen` -> `active`), `docs/{ROADMAP,ARCHITECTURE,TESTING,CHANGELOG,DECISIONS,DEVELOPMENT_LOG}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Bugs Caught & Fixed During Verification**:
+  - `graphicsOperations.js`: mengganti `historyManager.pushExecuted(composite)` dengan `historyManager.record(composite, { coalesce: false })` serta menyuplai `documentEngine` ke command delete/insert subtree.
+  - `graphicsInspector.js`: memperbaiki argumen `addGradientStop`/`updateGradientStop`/`removeGradientStop` (meneruskan `current.stops`) dan `getLinearGradientAngleDeg(primaryFill)`.
+  - `layersPanel.js`: menangani nilai kembali `Map` dari `collectMaskedSiblingIds(nodes)`.
+  - `viewport.js`: menyelaraskan signature `deleteVectorAnchor`, `insertVectorAnchorOnEdge`, `moveVectorHandle({ breakMirror })`, dan `distancePointToContourEdge`.
+  - Test alignment: menyesuaikan ekspektasi `TILE` (`25`), konversi `Set` dari `collectReferencedAssetIds`, dan `index: 0` untuk shape `bigger` pada test subtract erase.
+- **Verification**:
+  - `npm test`: **PASS (`195/195` tests, `0` failed, `0` cancelled, `0` skipped, `24466.62ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 172 JavaScript modules.`)**
+  - `npm run db:check` (read-only): `healthy: true`, `SQLite 3.54.1`, `4` migrations, `7` tables, `integrityOk: true`, `fk: []`, `0` invalid JSON
+  - Static EJS audit: `CLEAN: zero inline style or on* handlers`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 13 — READY FOR REVIEW`** dengan checklist 14 item Live Preview untuk dikonfirmasi pengguna. Jangan memulai Stage 14.
+
+## Session 48 — 2026-12-28
+- **Development Stage**: `STAGE 14 + STAGE 14.1 — COMPONENT SYSTEM & LIFECYCLE BUG FIX / FIGMA-ALIGNED UI` (`package.json: 0.14.0`, **`APPROVED`**; Stage 13 + 13.1 **`APPROVED`**; Stage 15–19 **`PLANNED — NOT STARTED`**)
+- **Objective**: Menyelesaikan Stage 14 Component System (`COMPONENT`/`INSTANCE`, overrides, nested components, canvas `❖`/`◇`, safe delete, clone/asset guards) dan Stage 14.1 perbaikan root-cause `Serialize error` penghapusan Main Component dari Layers serta penyelarasan UI Pages + unified Layers, Right Inspector kontektual, modal konfirmasi UI3 Dark (`Detach Instances & Delete` / `Cancel`), dan Context Menu agar konsisten dengan pola Figma.
+- **Files Created**:
+  - Stage 14: `packages/document-engine/src/components.js`, `packages/editor-core/src/components/componentOperations.js`, `apps/web/views/partials/inspector/component.ejs`, `apps/web/public/js/components/componentInspector.js`, `tests/stage14-components.test.js`, `docs/stages/STAGE-14.md`
+  - Stage 14.1: `tests/stage14-1-component-lifecycle.test.js`, `docs/stages/STAGE-14-1.md`
+- **Files Modified (Stage 14.1 Scope)**:
+  - Core Engine & History: `packages/document-engine/src/{components,index}.js`, `packages/editor-core/src/{index,components/componentOperations,history/historySnapshots}.js`
+  - Web Views, JS & CSS: `apps/web/views/components/{modal,panel-section,context-menu}.ejs`, `apps/web/views/partials/{left-sidebar,right-inspector,inspector/component}.ejs`, `apps/web/public/js/{core/app,components/modal,components/sidebar,components/layersPanel,components/inspector,components/componentInspector,components/contextMenu}.js`, `apps/web/public/css/editor.css`
+  - Tests & Docs: `tests/stage14-components.test.js` (line 944 unified Layers expectation), `docs/stages/{STAGE-14,STAGE-14-1}.md`, `docs/{ROADMAP,TESTING,CHANGELOG,DEVELOPMENT_LOG}.md`, `docs/FULL/{MASTER-PROJECT-CONTEXT,FULL-CHANGELOG,FULL-TESTING,FULL-ROADMAP,FULL-FEATURES}.md`
+- **Verification**:
+  - `npm test`: **PASS (`214/214` tests, `0` failed, `0` cancelled, `0` skipped, `25741.00ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 178 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS**
+  - `npm run db:check` & `npm run db:storage-audit`: `healthy: true` (`SQLite 3.54.1`, `WAL`, `4` migrations, `7` tables, `integrityOk: true`, `fk: []`, `0` invalid JSON, `0` storage orphans/errors)
+  - Static EJS CSP audit: `ZERO_CSP_VIOLATIONS`
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Disetujui oleh pengguna (`STAGE 14 & 14.1 — APPROVED`), dilanjutkan ke Session 49 (Stage 14.2).
+
+## Session 49 — 2026-12-28
+- **Development Stage**: `STAGE 14.2 — WORKSPACE UX REFINEMENT` (`package.json: 0.15.0`, **`READY FOR REVIEW`**; Stage 14 + 14.1 **`APPROVED`**; Stage 15–19 **`PLANNED — NOT STARTED`**)
+- **Objective**: Mengimplementasikan penyempurnaan Workspace UX HF Fig pada empat workstream terpadu: (1) Page Management & Navigation (hapus badge jumlah page, live search filter bar, tambah page (+), rename inline/context menu, deep two-pass duplicate cloning, safe delete dengan proteksi komponen lintas-halaman, reorder drag-and-drop, commit sesi edit aktif pada page keluar, serta Undo/Redo & SQLite persistence), (2) Context-Sensitive Right Inspector (0 seleksi menyembunyikan Position dan hanya menampilkan Page Background; 1+ seleksi menyembunyikan Page Background dan placeholder sections, serta menampilkan section fill/stroke/graphics/typography/component dan field corner-radius/clip-content secara kontekstual dengan pembersihan activeEdit aman), (3) Workspace Navigation Refinement (penyelarasan left rail: 1. Files, 2. Agent [Not connected], 3. HTML [Coming soon] tanpa fake routes/API), dan (4) Collapse Button & Layers Header Refinement (posisi collapse button konsisten, hapus badge jumlah layer, dan tombol Collapse All Layers pada halaman aktif).
+- **Files Created**:
+  - `packages/editor-core/src/pages/pageOperations.js` (modul transaksional operasi page: `PageOperationError`, `validatePageName`, `getNextDefaultPageName`, `getNextDuplicatePageName`, `createPageWithHistory`, `renamePageWithHistory`, `duplicatePageWithHistory`, `reorderPagesWithHistory`, `inspectPageDeletionImpact`, `deletePageSafely`)
+  - `apps/web/public/js/components/pagesPanel.js` (controller Pages: live search, add, inline rename, context menu, duplicate, safe delete modal, DnD reorder, dan `commitPendingEditorSessions`)
+  - `tests/stage14-2-workspace-ux.test.js` (5 suite pengujian komprehensif untuk Workstreams A–D dan persistensi multi-page SQLite isolated server)
+  - `docs/stages/STAGE-14.2.md`
+- **Files Modified**:
+  - Engine & Core: `packages/document-engine/src/engine.js` (two-pass `duplicatePage`), `packages/editor-core/src/history/{historyConstants,historyManager,historyCommand}.js`, `packages/editor-core/src/components/componentOperations.js` (`buildDetachedCommandForInstance` export), `packages/editor-core/src/index.js` (`STAGE-14.2`, page operations export)
+  - Web UI & Controllers: `apps/web/views/partials/{svg-sprite,tool-rail,left-sidebar,right-inspector}.ejs`, `apps/web/views/components/context-menu.ejs`, `apps/web/public/css/editor.css`, `apps/web/public/js/components/{contextMenu,layersPanel,sidebar,inspector}.js`, `apps/web/public/js/editor/viewport.js`, `apps/web/public/js/core/app.js`
+  - Tests & Config: `package.json` (`version: 0.15.0`), `tests/layers-panel.test.js`, `tests/stage10-8-files-workspace.test.js`
+  - Docs: `docs/stages/STAGE-14.2.md`, `docs/{ROADMAP,PROJECT,CHANGELOG,DEVELOPMENT_LOG,DECISIONS,TESTING}.md`, `docs/FULL/MASTER-PROJECT-CONTEXT.md`
+- **Verification**:
+  - `npm test`: **PASS (`219/219` tests, `0` failed, `0` cancelled, `0` skipped, `29113.88ms`)**
+  - `compile_applet`: **PASS**
+  - `lint_applet`: **PASS (`Syntax verified for 180 JavaScript modules.`)**
+  - `npx drizzle-kit check`: **PASS (`Everything's fine 🐶🔥`)**
+  - `npm run db:check` & `npm run db:storage-audit`: `healthy: true` (`SQLite 3.54.1`, `WAL`, `4` migrations, `7` tables, `integrityOk: true`, `fk: []`, `0` invalid JSON, `0` storage orphans/errors)
+  - Static EJS CSP audit: `ZERO_CSP_VIOLATIONS` (zero inline `style=` atau `on*=` pada markup)
+  - Headless browser: **NOT PERFORMED (`NO_HEADLESS_BROWSER`)**
+- **Next Recommended Action**: Berhenti pada **`STAGE 14.2 — READY FOR REVIEW`** dan menunggu verifikasi Live Preview serta persetujuan pengguna sebelum memulai Stage 15 (*Prototyping*).
+
+
+

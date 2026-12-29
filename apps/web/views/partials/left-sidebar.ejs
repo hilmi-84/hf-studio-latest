@@ -1,0 +1,425 @@
+<aside class="hf-fig-sidebar" id="left-sidebar-panel" data-component="left-sidebar" aria-label="Workspace panel">
+  <!-- FILES TAB PANEL (Default Active) -->
+  <div
+    class="sidebar-tab-panel"
+    id="leftnav-panel-file"
+    data-leftnav-panel="file"
+    role="tabpanel"
+    aria-label="Files"
+  >
+    <div class="panel-header">
+      <span class="panel-title">Files</span>
+    </div>
+
+    <div class="sidebar-file-body" data-sidebar-file-body>
+      <section class="panel-section sidebar-pages-section" data-component="panel-section" data-pages-section aria-label="Pages">
+        <div class="panel-section-head">
+          <button
+            type="button"
+            class="panel-section-trigger"
+            data-action="toggle-panel-section"
+            data-pages-section-trigger
+            aria-expanded="true"
+          >
+            <svg class="icon icon-xs panel-section-chevron"><use href="#ico-chevron-down" /></svg>
+            <span class="panel-section-title">Pages</span>
+          </button>
+
+          <div class="sidebar-search-input-wrap" id="sidebar-search-input-wrap" data-sidebar-search-input-wrap hidden>
+            <svg class="icon icon-xs sidebar-search-icon" aria-hidden="true"><use href="#ico-search" /></svg>
+            <input
+              type="search"
+              class="sidebar-search-input"
+              data-sidebar-search-input
+              placeholder="Find..."
+              aria-label="Find in document"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              class="icon-btn sidebar-search-clear-btn"
+              data-action="clear-sidebar-search"
+              aria-label="Clear search query"
+              data-tooltip="Clear"
+              hidden
+            >
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#ico-close" /></svg>
+            </button>
+          </div>
+
+          <div class="panel-section-actions">
+            <button
+              type="button"
+              class="icon-btn panel-section-icon-btn"
+              data-action="toggle-page-search"
+              aria-pressed="false"
+              aria-expanded="false"
+              aria-controls="sidebar-search-panel"
+              aria-label="Search document"
+              data-tooltip="Search"
+            >
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-search" /></svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn panel-section-icon-btn"
+              data-action="add-page"
+              aria-label="Add page"
+              data-tooltip="Add page"
+            >
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-plus" /></svg>
+            </button>
+          </div>
+        </div>
+        <div
+          class="sidebar-search-chips"
+          data-sidebar-search-chips
+          aria-label="Active search filters"
+          hidden
+        ></div>
+        <div class="panel-section-body" data-pages-section-body>
+          <div class="pages-list" data-pages-list role="list" aria-label="Document pages">
+            <% for (const page of pages) { %>
+              <div
+                role="button"
+                tabindex="0"
+                class="page-row <%= page.id === activePageId ? 'is-active' : '' %>"
+                data-page-id="<%= page.id %>"
+                aria-current="<%= page.id === activePageId ? 'page' : 'false' %>"
+                draggable="true"
+              >
+                <span class="page-row-main">
+                  <svg class="icon icon-sm page-row-icon" aria-hidden="true"><use href="#ico-page" /></svg>
+                  <span class="page-row-label"><%= page.name %></span>
+                </span>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="sidebar-search-panel"
+        id="sidebar-search-panel"
+        data-sidebar-search-panel
+        aria-label="Find in document"
+        hidden
+      >
+        <div
+          id="sidebar-search-filter-menu"
+          class="dropdown-menu sidebar-search-filter-menu"
+          data-search-filter-menu
+          role="menu"
+          aria-label="Find options and category filter"
+          hidden
+        >
+          <button
+            type="button"
+            class="menu-item sidebar-search-menu-item is-active"
+            data-search-mode-item="find"
+            role="menuitemradio"
+            aria-checked="true"
+          >
+            <svg class="icon icon-xs menu-item-check menu-item-check--left" aria-hidden="true"><use href="#ico-check" /></svg>
+            <span class="menu-item-label">Find</span>
+          </button>
+
+          <div class="menu-separator" role="separator"></div>
+
+          <% const searchFilters = [
+            { id: 'all', label: 'All', icon: 'ico-filter-all' },
+            { id: 'text', label: 'Text', icon: 'ico-text' },
+            { id: 'frame-group', label: 'Frame / Group', icon: 'ico-frame' },
+            { id: 'component', label: 'Component', icon: 'ico-component' },
+            { id: 'instance', label: 'Instance', icon: 'ico-instance' },
+            { id: 'image', label: 'Image', icon: 'ico-image' },
+            { id: 'shape', label: 'Shape', icon: 'ico-shape-filter' },
+            { id: 'other', label: 'Other', icon: 'ico-other' },
+          ]; %>
+          <% for (const f of searchFilters) { %>
+            <button
+              type="button"
+              class="menu-item sidebar-search-filter-item <%= f.id === 'all' ? 'is-active' : '' %>"
+              data-search-filter-option="<%= f.id %>"
+              role="menuitemradio"
+              aria-checked="<%= f.id === 'all' ? 'true' : 'false' %>"
+            >
+              <svg class="icon icon-xs menu-item-check menu-item-check--left" aria-hidden="true"><use href="#ico-check" /></svg>
+              <svg class="icon icon-xs sidebar-search-filter-item-icon" aria-hidden="true"><use href="#<%= f.icon %>" /></svg>
+              <span class="menu-item-label"><%= f.label %></span>
+            </button>
+          <% } %>
+
+          <div class="menu-separator" role="separator"></div>
+
+          <button
+            type="button"
+            class="menu-item sidebar-search-option-item"
+            data-search-option-toggle="matchCase"
+            role="menuitemcheckbox"
+            aria-checked="false"
+          >
+            <svg class="icon icon-xs menu-item-check menu-item-check--left" aria-hidden="true"><use href="#ico-check" /></svg>
+            <span class="menu-item-label">Match case</span>
+          </button>
+          <button
+            type="button"
+            class="menu-item sidebar-search-option-item"
+            data-search-option-toggle="wholeWords"
+            role="menuitemcheckbox"
+            aria-checked="false"
+          >
+            <svg class="icon icon-xs menu-item-check menu-item-check--left" aria-hidden="true"><use href="#ico-check" /></svg>
+            <span class="menu-item-label">Whole words</span>
+          </button>
+        </div>
+
+        <div class="sidebar-search-body">
+          <div class="sidebar-search-meta" data-sidebar-search-meta hidden>
+            <span class="sidebar-search-count" data-sidebar-search-count hidden></span>
+          </div>
+          <div class="sidebar-search-initial" data-sidebar-search-initial>
+            <p class="sidebar-search-initial-text" data-sidebar-search-initial-text>
+              Type to find pages, layers, text, components, images, and shapes.
+            </p>
+          </div>
+          <div class="sidebar-search-empty" data-sidebar-search-empty hidden>
+            <p class="sidebar-search-empty-title" data-sidebar-search-empty-title>No results found</p>
+            <p class="sidebar-search-empty-desc" data-sidebar-search-empty-desc>
+              Try another keyword or switch the filter to All.
+            </p>
+          </div>
+          <div
+            class="sidebar-search-results"
+            data-sidebar-search-results
+            role="listbox"
+            aria-label="Search results"
+            hidden
+          ></div>
+        </div>
+      </section>
+
+      <section class="panel-section sidebar-layers-section" data-component="panel-section" data-layers-section aria-label="Layers">
+        <div class="panel-section-head">
+          <button
+            type="button"
+            class="panel-section-trigger"
+            data-action="toggle-panel-section"
+            aria-expanded="true"
+          >
+            <svg class="icon icon-xs panel-section-chevron"><use href="#ico-chevron-down" /></svg>
+            <span class="panel-section-title">Layers</span>
+          </button>
+          <div class="panel-section-actions">
+            <button
+              type="button"
+              class="icon-btn panel-section-icon-btn layers-collapse-all-btn"
+              data-action="collapse-all-layers"
+              aria-label="Collapse all layers"
+              data-tooltip="Collapse all layers"
+              hidden
+            >
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-collapse-all" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="panel-section-body sidebar-layers-body">
+          <div
+            class="layers-scroll"
+            data-layers-tree
+            <% if (typeof initialLayersTruncated !== 'undefined' && initialLayersTruncated) { %>
+              data-layers-truncated="true"
+              data-layers-total="<%= typeof initialLayersTotal !== 'undefined' ? initialLayersTotal : initialLayers.length %>"
+            <% } %>
+            role="tree"
+            aria-label="Document layers hierarchy"
+          >
+            <% for (const item of initialLayers) { %>
+              <div
+                class="layer-row <%= item.visible === false ? 'is-node-hidden' : '' %> <%= item.locked ? 'is-node-locked' : '' %> <%= item.type === 'COMPONENT' ? 'is-component-node' : '' %> <%= item.type === 'INSTANCE' ? 'is-instance-node' : '' %>"
+                data-layer-id="<%= item.id %>"
+                data-node-type="<%= item.type %>"
+                data-depth="<%= Math.min(12, item.depth) %>"
+                data-ancestors="<%= item.ancestors.join(',') %>"
+                role="treeitem"
+                aria-level="<%= item.depth + 1 %>"
+                aria-selected="false"
+                tabindex="-1"
+                draggable="true"
+              >
+                <div class="layer-main">
+                  <% if (item.hasChildren) { %>
+                    <button
+                      type="button"
+                      class="layer-chevron-btn is-expanded"
+                      data-action="toggle-expand"
+                      aria-label="Collapse <%= item.name %>"
+                      aria-expanded="true"
+                    >
+                      <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+                    </button>
+                  <% } else { %>
+                    <span class="layer-chevron-spacer" aria-hidden="true"></span>
+                  <% } %>
+
+                  <svg class="icon icon-sm layer-type-icon" aria-hidden="true"><use href="#<%= item.icon %>" /></svg>
+                  <span class="layer-label" title="<%= item.name %>"><%= item.name %></span>
+                </div>
+
+                <div class="layer-actions">
+                  <button
+                    type="button"
+                    class="layer-mini-btn <%= item.visible === false ? 'is-off' : '' %>"
+                    data-action="toggle-visibility"
+                    data-tooltip="<%= item.visible === false ? 'Show layer' : 'Hide layer' %>"
+                    aria-label="<%= item.visible === false ? 'Show' : 'Hide' %> <%= item.name %>"
+                    aria-pressed="<%= item.visible === false ? 'true' : 'false' %>"
+                  >
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#<%= item.visible === false ? 'ico-eye-off' : 'ico-eye' %>" /></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="layer-mini-btn <%= item.locked ? 'is-on' : '' %>"
+                    data-action="toggle-lock"
+                    data-tooltip="<%= item.locked ? 'Unlock layer' : 'Lock layer' %>"
+                    aria-label="<%= item.locked ? 'Unlock' : 'Lock' %> <%= item.name %>"
+                    aria-pressed="<%= item.locked ? 'true' : 'false' %>"
+                  >
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#<%= item.locked ? 'ico-lock' : 'ico-unlock' %>" /></svg>
+                  </button>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- AGENT TAB PANEL (Placeholder — Gemini API Not Integrated) -->
+  <div
+    class="sidebar-tab-panel"
+    id="leftnav-panel-agent"
+    data-leftnav-panel="agent"
+    role="tabpanel"
+    aria-label="Agent"
+    hidden
+  >
+    <div class="panel-header">
+      <span class="panel-title">Agent</span>
+    </div>
+
+    <div class="nav-empty-panel" data-agent-panel-root>
+      <div class="nav-empty-card">
+        <div class="nav-empty-icon-wrap" aria-hidden="true">
+          <svg class="icon icon-lg"><use href="#ico-agent" /></svg>
+        </div>
+        <h2 class="nav-empty-title">AI Design Agent</h2>
+        <p class="nav-empty-desc">
+          Assistant workspace for layout suggestions, design critique, and automated node generation inside HF Frame.
+        </p>
+        <div class="nav-status-row">
+          <span class="nav-status-label">Gemini API</span>
+          <span class="nav-status-state">Not connected</span>
+        </div>
+        <p class="nav-empty-note">
+          Gemini API integration is not available yet. No API key is configured and no AI requests are sent from this build.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEB TO FRAME TAB PANEL (Stage 19 Deterministic Importer — Zero AI) -->
+  <div
+    class="sidebar-tab-panel"
+    id="leftnav-panel-html-to-design"
+    data-leftnav-panel="html-to-design"
+    role="tabpanel"
+    aria-label="Web to Frame"
+    hidden
+  >
+    <div class="panel-header">
+      <span class="panel-title">Web to Frame</span>
+    </div>
+
+    <div class="wtf-sidebar-panel" data-html-to-design-root data-web-to-frame-panel>
+      <div class="wtf-panel-card">
+        <div class="wtf-panel-intro">
+          <div class="nav-empty-icon-wrap" aria-hidden="true">
+            <svg class="icon icon-lg"><use href="#ico-html-design" /></svg>
+          </div>
+          <div class="wtf-panel-intro-text">
+            <h2 class="nav-empty-title">Web to Frame</h2>
+            <p class="nav-empty-desc">
+              Capture a public website URL and deterministically reconstruct its DOM, styles, and assets into editable HF Frame layers.
+            </p>
+          </div>
+        </div>
+
+        <form class="wtf-form" data-wtf-form novalidate>
+          <label class="wtf-field-label" for="wtf-url-input">Website URL</label>
+          <input
+            id="wtf-url-input"
+            name="url"
+            type="url"
+            class="wtf-url-input"
+            data-wtf-url-input
+            placeholder="https://example.com"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+
+          <div class="wtf-viewport-group" role="group" aria-label="Capture viewports">
+            <span class="wtf-field-label">Capture Viewports</span>
+            <label class="wtf-checkbox-row">
+              <input type="checkbox" name="viewportDesktop" value="desktop" data-wtf-vp-desktop checked />
+              <span>Desktop (1440×900)</span>
+            </label>
+            <label class="wtf-checkbox-row">
+              <input type="checkbox" name="viewportMobile" value="mobile" data-wtf-vp-mobile checked />
+              <span>Mobile (390×844)</span>
+            </label>
+          </div>
+
+          <div class="wtf-alert is-error" data-wtf-error role="alert" hidden></div>
+
+          <button
+            type="submit"
+            class="hf-fig-btn hf-fig-btn--primary wtf-submit-btn"
+            data-wtf-submit
+          >
+            Capture &amp; Preview
+          </button>
+        </form>
+
+        <div class="wtf-progress-card" data-wtf-progress hidden aria-live="polite">
+          <div class="wtf-progress-spinner" aria-hidden="true"></div>
+          <div class="wtf-progress-copy">
+            <strong class="wtf-progress-title" data-wtf-progress-title>Capturing website...</strong>
+            <span class="wtf-progress-detail" data-wtf-progress-detail>Launching isolated browser &amp; inspecting styles</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="hf-fig-btn hf-fig-btn--secondary wtf-reopen-btn"
+          data-wtf-reopen-preview
+          hidden
+        >
+          Reopen Last Preview
+        </button>
+
+        <div class="nav-status-row wtf-engine-row">
+          <span class="nav-status-label">Capture Engine</span>
+          <span class="nav-status-state" data-wtf-engine-status>Checking...</span>
+        </div>
+
+        <p class="nav-empty-note">
+          Deterministic layout engine (no AI/LLM). Public <code>http/https</code> pages only; local &amp; private networks are blocked.
+        </p>
+      </div>
+    </div>
+  </div>
+</aside>

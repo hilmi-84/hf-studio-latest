@@ -1,0 +1,140 @@
+:root {
+  /* =========================================================
+     1. Color System — Dark UI3 Surface & Neutral Scale
+     ========================================================= */
+  --hf-fig-bg-app: #1e1e1e;
+  --hf-fig-bg-rail: #1e1e1e;
+  --hf-fig-bg-panel: #2c2c2c;
+  --hf-fig-bg-elevated: #333333;
+  --hf-fig-bg-hover: #383838;
+  --hf-fig-bg-active: #404040;
+  --hf-fig-bg-active-row: #3c3c3c;
+  --hf-fig-bg-selected: rgba(13, 153, 255, 0.16);
+  --hf-fig-bg-input: #232323;
+  --hf-fig-bg-canvas: #3a3a3a;
+  --hf-fig-bg-toolbar: #2c2c2c;
+  --hf-fig-bg-menu: #252525;
+  --hf-fig-bg-tooltip: #141414;
+  --hf-fig-bg-backdrop: rgba(0, 0, 0, 0.55);
+
+  /* Accent & Semantic Colors */
+  --hf-fig-accent: #0d99ff;
+  --hf-fig-accent-hover: #0b87e3;
+  --hf-fig-accent-active: #0976c7;
+  --hf-fig-accent-subtle: rgba(13, 153, 255, 0.16);
+  --hf-fig-selection-frame: #0d99ff;
+  --hf-fig-component-purple: #9747ff;
+  --hf-fig-success: #14ae5c;
+  --hf-fig-warning: #ffcd29;
+  --hf-fig-error: #f24822;
+  --hf-fig-danger: #f24822;
+  --hf-fig-danger-hover: #d93b18;
+
+  /* Text Hierarchy */
+  --hf-fig-text-primary: #ffffff;
+  --hf-fig-text-default: #e6e6e6;
+  --hf-fig-text-secondary: #b3b3b3;
+  --hf-fig-text-muted: #808080;
+  --hf-fig-text-disabled: #5c5c5c;
+  --hf-fig-text-on-accent: #ffffff;
+
+  /* Borders & Focus */
+  --hf-fig-border-width: 1px;
+  --hf-fig-border-subtle: rgba(255, 255, 255, 0.08);
+  --hf-fig-border-default: rgba(255, 255, 255, 0.12);
+  --hf-fig-border-strong: rgba(255, 255, 255, 0.2);
+  --hf-fig-border-focus: #0d99ff;
+  --hf-fig-focus-ring: 0 0 0 2px rgba(13, 153, 255, 0.45);
+
+  /* =========================================================
+     2. Typography Scale
+     ========================================================= */
+  --hf-fig-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --hf-fig-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --hf-fig-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --hf-fig-text-2xs: 9px;
+  --hf-fig-text-xs: 10px;
+  --hf-fig-text-sm: 11px;
+  --hf-fig-text-md: 12px;
+  --hf-fig-text-lg: 14px;
+
+  --hf-fig-leading-tight: 1.2;
+  --hf-fig-leading-normal: 1.35;
+  --hf-fig-leading-relaxed: 1.5;
+
+  --hf-fig-weight-regular: 400;
+  --hf-fig-weight-medium: 500;
+  --hf-fig-weight-semibold: 600;
+  --hf-fig-weight-bold: 700;
+
+  --hf-fig-tracking-tight: -0.015em;
+  --hf-fig-tracking-normal: 0;
+
+  /* =========================================================
+     3. Spacing Scale (4px baseline with 2px micro step)
+     ========================================================= */
+  --hf-fig-space-0: 0px;
+  --hf-fig-space-05: 2px;
+  --hf-fig-space-1: 4px;
+  --hf-fig-space-15: 6px;
+  --hf-fig-space-2: 8px;
+  --hf-fig-space-25: 10px;
+  --hf-fig-space-3: 12px;
+  --hf-fig-space-4: 16px;
+  --hf-fig-space-5: 20px;
+  --hf-fig-space-6: 24px;
+
+  /* =========================================================
+     4. Component Dimensions & Icon Sizing
+     ========================================================= */
+  --hf-fig-topbar-height: 40px;
+  --hf-fig-rail-width: 56px;
+  --hf-fig-sidebar-width: 240px;
+  --hf-fig-inspector-width: 244px;
+  --hf-fig-ruler-size: 18px;
+
+  --hf-fig-control-sm: 24px;
+  --hf-fig-control-md: 28px;
+  --hf-fig-tool-btn-size: 32px;
+  --hf-fig-rail-btn-size: 34px;
+  --hf-fig-input-height: 26px;
+
+  --hf-fig-icon-xs: 10px;
+  --hf-fig-icon-sm: 12px;
+  --hf-fig-icon-md: 15px;
+  --hf-fig-icon-lg: 18px;
+
+  /* =========================================================
+     5. Radii & Shadows
+     ========================================================= */
+  --hf-fig-radius-xs: 3px;
+  --hf-fig-radius-sm: 5px;
+  --hf-fig-radius-md: 7px;
+  --hf-fig-radius-lg: 10px;
+  --hf-fig-radius-pill: 9999px;
+
+  --hf-fig-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --hf-fig-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --hf-fig-shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.11);
+
+  /* =========================================================
+     6. Z-Index Layer Hierarchy
+     ========================================================= */
+  --hf-fig-z-canvas: 1;
+  --hf-fig-z-rulers: 8;
+  --hf-fig-z-selection: 10;
+  --hf-fig-z-panels: 15;
+  --hf-fig-z-rail: 20;
+  --hf-fig-z-toolbar: 25;
+  --hf-fig-z-topbar: 30;
+  --hf-fig-z-dropdown: 60;
+  --hf-fig-z-context-menu: 90;
+  --hf-fig-z-toast: 95;
+  --hf-fig-z-tooltip: 100;
+  --hf-fig-z-modal: 120;
+
+  /* Motion */
+  --hf-fig-ease-fast: 120ms ease;
+  --hf-fig-ease-panel: 150ms ease;
+}

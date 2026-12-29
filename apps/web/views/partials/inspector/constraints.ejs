@@ -1,0 +1,11 @@
+<div class="constraints-widget">
+  <div class="constraints-diagram" aria-hidden="true">
+    <div class="constraints-inner-box"></div>
+    <div class="constraint-tick-h"></div>
+    <div class="constraint-tick-v"></div>
+  </div>
+  <div class="constraints-meta">
+    <%- include('../../components/input', { prefix: 'H', value: 'Left', readonly: true, dataPropField: 'constraintH', ariaLabel: 'Horizontal constraint' }) %>
+    <%- include('../../components/input', { prefix: 'V', value: 'Top', readonly: true, dataPropField: 'constraintV', ariaLabel: 'Vertical constraint' }) %>
+  </div>
+</div>

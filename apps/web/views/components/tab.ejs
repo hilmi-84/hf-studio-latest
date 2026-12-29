@@ -1,0 +1,15 @@
+<div class="segmented-tabs" data-component="tabs" data-tab-group="<%= group %>" role="tablist" aria-label="<%= ariaLabel %>">
+  <% for (const tab of tabs) { %>
+    <button
+      type="button"
+      class="tab-btn <%= tab.active ? 'is-active' : '' %>"
+      data-tab-target="<%= tab.id %>"
+      data-<%= group %>-tab="<%= tab.id %>"
+      role="tab"
+      aria-selected="<%= tab.active ? 'true' : 'false' %>"
+      tabindex="<%= tab.active ? '0' : '-1' %>"
+    >
+      <%= tab.label %>
+    </button>
+  <% } %>
+</div>

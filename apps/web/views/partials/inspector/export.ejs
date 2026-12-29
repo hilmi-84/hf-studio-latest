@@ -1,0 +1,33 @@
+<div class="export-panel" data-component="export-panel">
+  <div class="export-configs-list" data-export-configs-list></div>
+
+  <button
+    type="button"
+    class="export-run-btn"
+    data-action="export-run"
+    aria-label="Export selected target"
+  >
+    <span class="export-run-label" data-export-btn-label>Export</span>
+  </button>
+
+  <div class="export-status" data-export-status role="status" aria-live="polite" hidden></div>
+
+  <div class="export-preview-block is-collapsed" data-export-preview-block>
+    <button
+      type="button"
+      class="export-preview-toggle"
+      data-action="export-toggle-preview"
+      aria-expanded="false"
+      aria-controls="export-preview-stage"
+    >
+      <svg class="icon icon-xs export-preview-chevron" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+      <span>Preview</span>
+    </button>
+    <div id="export-preview-stage" class="export-preview-stage" data-export-preview-stage hidden>
+      <div class="export-preview-frame" data-export-preview-frame>
+        <canvas class="export-preview-canvas" data-export-preview-canvas aria-label="Export preview"></canvas>
+      </div>
+      <div class="export-preview-empty" data-export-preview-empty hidden>Select a frame or layer to preview.</div>
+    </div>
+  </div>
+</div>

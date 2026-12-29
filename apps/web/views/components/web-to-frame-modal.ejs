@@ -1,0 +1,111 @@
+<div
+  class="hf-fig-modal-backdrop wtf-modal-backdrop"
+  data-component="web-to-frame-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="wtf-modal-title"
+>
+  <div class="hf-fig-modal wtf-modal">
+    <header class="hf-fig-modal-header wtf-modal-header">
+      <div class="wtf-modal-title-group">
+        <h2 id="wtf-modal-title" class="hf-fig-modal-title">Web to Frame — Import Preview</h2>
+        <span class="wtf-modal-url" data-wtf-preview-url></span>
+      </div>
+      <button type="button" class="icon-btn" data-wtf-cancel aria-label="Close Web to Frame preview">
+        <svg class="icon"><use href="#ico-close" /></svg>
+      </button>
+    </header>
+
+    <div class="wtf-modal-toolbar">
+      <div class="wtf-segmented" role="group" aria-label="Preview viewport">
+        <button type="button" class="wtf-seg-btn is-active" data-wtf-view-vp="desktop">Desktop</button>
+        <button type="button" class="wtf-seg-btn" data-wtf-view-vp="mobile">Mobile</button>
+      </div>
+
+      <div class="wtf-segmented" role="group" aria-label="Compare mode">
+        <button type="button" class="wtf-seg-btn is-active" data-wtf-compare-mode="split">Side-by-Side</button>
+        <button type="button" class="wtf-seg-btn" data-wtf-compare-mode="reconstructed">Native Frame</button>
+        <button type="button" class="wtf-seg-btn" data-wtf-compare-mode="reference">Reference</button>
+      </div>
+
+      <div class="wtf-stats-strip" aria-label="Extraction statistics">
+        <span class="wtf-stat-item"><strong data-wtf-stat-nodes>0</strong> Nodes</span>
+        <span class="wtf-stat-item"><strong data-wtf-stat-assets>0</strong> Assets</span>
+        <span class="wtf-stat-item"><strong data-wtf-stat-text>0</strong> Text</span>
+        <span class="wtf-stat-item"><strong data-wtf-stat-images>0</strong> Images</span>
+      </div>
+    </div>
+
+    <div class="wtf-modal-body">
+      <div class="wtf-visual-workspace" data-wtf-visual-workspace data-compare-mode="split">
+        <section class="wtf-pane wtf-pane-reference" aria-label="Reference screenshot">
+          <div class="wtf-pane-head">
+            <span>Reference Capture</span>
+            <span class="wtf-pane-meta" data-wtf-ref-meta></span>
+          </div>
+          <div class="wtf-pane-scroll">
+            <img class="wtf-ref-img" data-wtf-ref-img alt="Website reference screenshot" />
+          </div>
+        </section>
+
+        <section class="wtf-pane wtf-pane-reconstructed" aria-label="Reconstructed native HF Frame">
+          <div class="wtf-pane-head">
+            <span>Reconstructed HF Frame (Native Canvas)</span>
+            <span class="wtf-pane-meta" data-wtf-canvas-meta></span>
+          </div>
+          <div class="wtf-canvas-wrap" data-wtf-canvas-wrap>
+            <canvas class="wtf-preview-canvas" data-wtf-preview-canvas></canvas>
+          </div>
+        </section>
+      </div>
+
+      <aside class="wtf-inspect-sidebar" aria-label="Structure and diagnostics">
+        <div class="wtf-inspect-tabs" role="tablist" aria-label="Preview details">
+          <button type="button" class="wtf-inspect-tab is-active" role="tab" aria-selected="true" data-wtf-detail-tab="layers">Layers</button>
+          <button type="button" class="wtf-inspect-tab" role="tab" aria-selected="false" data-wtf-detail-tab="diagnostics">Diagnostics</button>
+          <button type="button" class="wtf-inspect-tab" role="tab" aria-selected="false" data-wtf-detail-tab="responsive">Responsive</button>
+        </div>
+
+        <div class="wtf-inspect-content">
+          <div class="wtf-detail-panel" data-wtf-detail-panel="layers">
+            <div class="wtf-layer-list" data-wtf-layer-tree role="list"></div>
+          </div>
+
+          <div class="wtf-detail-panel" data-wtf-detail-panel="diagnostics" hidden>
+            <div class="wtf-diag-summary" data-wtf-diag-summary></div>
+            <div class="wtf-diag-list" data-wtf-diagnostics role="list"></div>
+          </div>
+
+          <div class="wtf-detail-panel" data-wtf-detail-panel="responsive" hidden>
+            <div class="wtf-resp-summary" data-wtf-resp-summary></div>
+            <div class="wtf-resp-list" data-wtf-responsive role="list"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="hf-fig-modal-footer wtf-modal-footer">
+      <div class="wtf-title-input-wrap">
+        <label class="wtf-footer-label" for="wtf-confirm-title-input">Document Title</label>
+        <input
+          id="wtf-confirm-title-input"
+          type="text"
+          class="wtf-title-input"
+          data-wtf-title-input
+          maxlength="120"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="wtf-confirm-error" data-wtf-confirm-error role="alert" hidden></div>
+
+      <div class="wtf-footer-actions">
+        <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-wtf-cancel>Cancel</button>
+        <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-wtf-confirm-current>Insert into Current Page</button>
+        <button type="button" class="hf-fig-btn hf-fig-btn--primary" data-wtf-confirm-new>Create New HF Frame Document</button>
+      </div>
+    </footer>
+  </div>
+</div>

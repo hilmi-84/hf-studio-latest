@@ -1,0 +1,38 @@
+{
+  "name": "hf-studio",
+  "description": "HF Studio — Creative workspace platform featuring HF Frame",
+  "private": true,
+  "version": "0.16.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node scripts/check-syntax.js",
+    "preview": "NODE_ENV=production node server.js",
+    "clean": "rm -rf dist",
+    "lint": "node scripts/check-syntax.js",
+    "test": "node --test tests/*.test.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node apps/server/src/database/migrate.js",
+    "db:check": "node scripts/db-maintenance.js check",
+    "db:backup": "node scripts/db-maintenance.js backup",
+    "db:storage-audit": "node scripts/db-maintenance.js storage-audit",
+    "db:storage-reconcile": "node scripts/db-maintenance.js storage-reconcile",
+    "admin:bootstrap": "node scripts/bootstrap-admin.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^17.2.3",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "ejs": "^7.0.2",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,39 @@
+<div class="stroke-controls-stack">
+  <div class="stroke-primary-row">
+    <%- include('../../components/color-control', {
+      value: '#38B6FF',
+      swatchName: 'stroke',
+      hexPropInput: 'stroke-color',
+      hexPropField: 'stroke',
+      className: 'flex-1',
+      ariaLabel: 'Stroke color'
+    }) %>
+    <div class="stroke-vis-cell" data-prop-wrap="stroke-visible" data-tooltip="Toggle stroke visibility">
+      <%- include('../../components/checkbox', { label: 'Show', checked: false, dataPropInput: 'stroke-visible' }) %>
+    </div>
+  </div>
+  <div class="prop-grid-2">
+    <%- include('../../components/input', {
+      type: 'number',
+      step: 'any',
+      min: '0',
+      prefix: 'W',
+      value: '1',
+      dataPropInput: 'stroke-width',
+      dataPropField: 'strokeWidth',
+      scrubHandle: 'stroke-width',
+      scrubAxis: 'x',
+      scrubTooltip: 'Drag horizontally to adjust Stroke width (Shift: 5×)',
+      tooltip: 'Stroke width in pixels',
+      ariaLabel: 'Stroke width'
+    }) %>
+    <%- include('../../components/input', {
+      prefix: 'Al',
+      value: 'Center',
+      readonly: true,
+      dataPropField: 'strokeAlign',
+      tooltip: 'Stroke alignment (preview only)',
+      ariaLabel: 'Stroke alignment'
+    }) %>
+  </div>
+</div>

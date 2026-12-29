@@ -1,0 +1,45 @@
+<div class="text-prop-stack">
+  <div class="prop-control-row">
+    <span class="prop-row-label">Align</span>
+    <div class="prop-segmented prop-segmented-4" role="group" aria-label="Text alignment" data-prop-group="text-align">
+      <button type="button" class="prop-seg-btn" data-prop-choice="textAlign:left" aria-pressed="true" data-tooltip="Align left">L</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="textAlign:center" aria-pressed="false" data-tooltip="Align center">C</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="textAlign:right" aria-pressed="false" data-tooltip="Align right">R</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="textAlign:justify" aria-pressed="false" data-tooltip="Justify">J</button>
+    </div>
+  </div>
+
+  <div class="prop-control-row">
+    <span class="prop-row-label">Vertical</span>
+    <div class="prop-segmented prop-segmented-3" role="group" aria-label="Vertical alignment" data-prop-group="vertical-align">
+      <button type="button" class="prop-seg-btn" data-prop-choice="verticalAlign:top" aria-pressed="true" data-tooltip="Align top">Top</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="verticalAlign:center" aria-pressed="false" data-tooltip="Align middle">Mid</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="verticalAlign:bottom" aria-pressed="false" data-tooltip="Align bottom">Bot</button>
+    </div>
+  </div>
+
+  <div class="prop-control-row">
+    <span class="prop-row-label">Decor</span>
+    <div class="prop-segmented prop-segmented-3" role="group" aria-label="Text decoration" data-prop-group="text-decoration">
+      <button type="button" class="prop-seg-btn" data-prop-choice="textDecoration:none" aria-pressed="true" data-tooltip="No decoration">None</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="textDecoration:underline" aria-pressed="false" data-tooltip="Underline">U</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="textDecoration:strikethrough" aria-pressed="false" data-tooltip="Strikethrough">S</button>
+    </div>
+  </div>
+
+  <div class="prop-control-row">
+    <label class="prop-row-label" for="prop-select-text-transform">Case</label>
+    <select
+      class="dark-select"
+      id="prop-select-text-transform"
+      data-prop-select="text-transform"
+      aria-label="Text transform"
+    >
+      <option value="__mixed__" disabled hidden>Mixed</option>
+      <option value="none">As typed</option>
+      <option value="uppercase">UPPERCASE</option>
+      <option value="lowercase">lowercase</option>
+      <option value="capitalize">Title Case</option>
+    </select>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<nav class="floating-bottom-toolbar" data-component="bottom-toolbar" aria-label="Editor tools toolbar">
+  <div class="bottom-toolbar-tools" data-toolbar-tools>
+    <% for (const group of toolbarGroups) { %>
+      <% const defaultTool = group.tools.find((t) => t.id === group.defaultToolId) || group.tools[0]; %>
+      <% const isDefaultActive = defaultTool.id === 'move'; %>
+      <% if (group.hasDropdown) { %>
+        <div
+          class="tool-split-group <%= isDefaultActive ? 'is-active-group' : '' %>"
+          data-toolbar-group="<%= group.id %>"
+          role="group"
+          aria-label="<%= group.label %>"
+        >
+          <button
+            type="button"
+            class="bottom-tool-btn tool-split-main <%= isDefaultActive ? 'is-active' : '' %>"
+            data-tool="<%= defaultTool.id %>"
+            data-tool-category="<%= defaultTool.category %>"
+            data-tool-status="<%= defaultTool.status %>"
+            data-tooltip="<%= defaultTool.tooltip %>"
+            data-shortcut="<%= defaultTool.shortcut %>"
+            data-tooltip-placement="top"
+            aria-pressed="<%= isDefaultActive ? 'true' : 'false' %>"
+            aria-label="<%= defaultTool.label %>"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#<%= defaultTool.icon %>" /></svg>
+          </button>
+          <button
+            type="button"
+            class="tool-split-chevron"
+            data-group-trigger="<%= group.id %>"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="bottom-toolbar-group-menu"
+            aria-label="More <%= group.label %> tools"
+            data-tooltip="<%= group.label %> menu"
+            data-tooltip-placement="top"
+          >
+            <svg class="icon tool-chevron-icon" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+          </button>
+        </div>
+      <% } else { %>
+        <div
+          class="tool-single-group <%= isDefaultActive ? 'is-active-group' : '' %>"
+          data-toolbar-group="<%= group.id %>"
+        >
+          <button
+            type="button"
+            class="bottom-tool-btn <%= isDefaultActive ? 'is-active' : '' %>"
+            data-tool="<%= defaultTool.id %>"
+            data-tool-category="<%= defaultTool.category %>"
+            data-tool-status="<%= defaultTool.status %>"
+            data-tooltip="<%= defaultTool.tooltip %>"
+            data-shortcut="<%= defaultTool.shortcut %>"
+            data-tooltip-placement="top"
+            aria-pressed="<%= isDefaultActive ? 'true' : 'false' %>"
+            aria-label="<%= defaultTool.label %>"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#<%= defaultTool.icon %>" /></svg>
+          </button>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+
+  <button
+    type="button"
+    class="bottom-tool-btn toolbar-overflow-btn"
+    data-action="toggle-toolbar-overflow"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="bottom-toolbar-overflow-menu"
+    data-tooltip="More tools"
+    data-tooltip-placement="top"
+    aria-label="More tools"
+    hidden
+  >
+    <svg class="icon" aria-hidden="true"><use href="#ico-more" /></svg>
+    <span class="toolbar-overflow-dot" aria-hidden="true"></span>
+  </button>
+
+  <div class="bottom-mode-switch" role="group" aria-label="Workspace mode">
+    <button type="button" class="bottom-mode-btn is-active" data-bottom-mode="design" aria-pressed="true" data-tooltip="Frame Mode" data-tooltip-placement="top" aria-label="Frame mode">Frame</button>
+    <button type="button" class="bottom-mode-btn" data-bottom-mode="dev" aria-pressed="false" data-tooltip="Developer Mode" data-tooltip-placement="top" aria-label="Developer mode">Dev</button>
+  </div>
+</nav>

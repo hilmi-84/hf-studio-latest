@@ -1,0 +1,19 @@
+{
+  "format": "hf-studio-db-backup-v1",
+  "reason": "pre-stage14-3-hf-fig-to-hf-studio-db-rename",
+  "sourcePath": "/app/applet/storage/hf-fig.db",
+  "backupPath": "/app/applet/storage/backups/hf-fig-2026-12-28T17-36-58-501Z-pre-stage14-3-migration.db",
+  "sha256": "c10994910fed871ed44e080c63f81548f3710dd326af111b5dc8d0610bc270bb",
+  "sizeBytes": 188416,
+  "tableCounts": {
+    "__drizzle_migrations": 4,
+    "assets": 0,
+    "audit_logs": 2,
+    "documents": 1,
+    "folders": 0,
+    "pages": 1,
+    "user_sessions": 0,
+    "users": 1
+  },
+  "createdAt": "2026-12-28T17:36:58.525Z"
+}

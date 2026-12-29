@@ -1,0 +1,45 @@
+<div class="prop-grid-2">
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    prefix: 'X',
+    value: '120',
+    dataPropInput: 'x',
+    dataPropField: 'x',
+    scrubHandle: 'x',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to adjust X position (Shift: 5×)',
+    tooltip: 'X position in document space',
+    ariaLabel: 'X position'
+  }) %>
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    prefix: 'Y',
+    value: '448',
+    dataPropInput: 'y',
+    dataPropField: 'y',
+    scrubHandle: 'y',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to adjust Y position (Shift: 5×)',
+    tooltip: 'Y position in document space',
+    ariaLabel: 'Y position'
+  }) %>
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    prefix: 'R',
+    suffix: '°',
+    value: '0',
+    dataPropInput: 'rotation',
+    dataPropField: 'rotation',
+    scrubHandle: 'rotation',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to adjust Rotation (Shift: 5×)',
+    tooltip: 'Rotation angle in degrees',
+    ariaLabel: 'Rotation angle'
+  }) %>
+  <div class="prop-checkbox-cell" data-prop-wrap="clip-content">
+    <%- include('../../components/checkbox', { label: 'Clip', checked: false, dataPropInput: 'clip-content' }) %>
+  </div>
+</div>

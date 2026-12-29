@@ -1,0 +1,18 @@
+<%
+  const btnVariant = typeof variant !== 'undefined' ? variant : 'secondary';
+  const btnDisabled = typeof disabled !== 'undefined' && disabled;
+  const btnExtraClass = typeof className !== 'undefined' ? className : '';
+  const btnAction = typeof action !== 'undefined' ? action : '';
+  const btnTooltip = typeof tooltip !== 'undefined' ? tooltip : '';
+  const btnTag = typeof tag !== 'undefined' ? tag : '';
+%>
+<button
+  type="button"
+  class="hf-fig-btn hf-fig-btn--<%= btnVariant %> <%= btnDisabled ? 'is-disabled' : '' %> <%= btnExtraClass %>"
+  <% if (btnAction) { %>data-action="<%= btnAction %>"<% } %>
+  <% if (btnTooltip) { %>data-tooltip="<%= btnTooltip %>"<% } %>
+  <% if (btnDisabled) { %>disabled aria-disabled="true"<% } %>
+>
+  <span><%= label %></span>
+  <% if (btnTag) { %><span class="share-tag"><%= btnTag %></span><% } %>
+</button>

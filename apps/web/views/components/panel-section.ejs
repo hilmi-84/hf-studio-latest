@@ -1,0 +1,57 @@
+<%
+  const isCollapsible = typeof collapsible !== 'undefined' && collapsible;
+  const isCollapsed = typeof collapsed !== 'undefined' && collapsed;
+  const isHidden = typeof initiallyHidden !== 'undefined' && initiallyHidden;
+  const hasSelectionControls = typeof showSelectionControls !== 'undefined' && showSelectionControls;
+  const secTag = typeof tag !== 'undefined' ? tag : '';
+  const secId = typeof sectionId !== 'undefined' ? sectionId : '';
+  const secTitleField = typeof titleField !== 'undefined' ? titleField : '';
+  const secHeaderAction = typeof headerAction !== 'undefined' && headerAction ? headerAction : null;
+%>
+<div class="panel-section <%= isCollapsed ? 'is-collapsed' : '' %>" data-component="panel-section" <% if (secId) { %>data-section-id="<%= secId %>"<% } %> <% if (isHidden) { %>hidden<% } %>>
+  <div class="panel-section-head">
+    <% if (isCollapsible) { %>
+      <button
+        type="button"
+        class="panel-section-trigger"
+        data-action="toggle-panel-section"
+        aria-expanded="<%= isCollapsed ? 'false' : 'true' %>"
+      >
+        <svg class="icon icon-xs panel-section-chevron"><use href="#ico-chevron-down" /></svg>
+        <% if (hasSelectionControls) { %>
+          <svg class="icon icon-sm comp-accent-icon" data-field="selected-node-icon" hidden aria-hidden="true"><use href="#ico-component" /></svg>
+        <% } %>
+        <span class="panel-section-title" <% if (secTitleField) { %>data-field="<%= secTitleField %>"<% } %>><%= title %></span>
+      </button>
+    <% } else { %>
+      <span class="panel-section-title" <% if (secTitleField) { %>data-field="<%= secTitleField %>"<% } %>><%= title %></span>
+    <% } %>
+    <% if (hasSelectionControls) { %>
+      <button
+        type="button"
+        class="icon-btn comp-header-create-btn"
+        data-action="comp-create-header"
+        data-tooltip="Create component (Ctrl+Alt+K)"
+        aria-label="Create component"
+        hidden
+      >
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-component" /></svg>
+      </button>
+    <% } %>
+    <% if (secHeaderAction) { %>
+      <button
+        type="button"
+        class="icon-btn panel-section-action-btn"
+        data-action="<%= secHeaderAction.action %>"
+        title="<%= secHeaderAction.title || secHeaderAction.label %>"
+        aria-label="<%= secHeaderAction.label %>"
+      >
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#<%= secHeaderAction.icon %>" /></svg>
+      </button>
+    <% } %>
+    <% if (secTag) { %><span class="panel-section-tag"><%= secTag %></span><% } %>
+  </div>
+  <div class="panel-section-body">
+    <%- include(bodyPartial, typeof bodyLocals !== 'undefined' ? bodyLocals : {}) %>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+.hf-fig-tooltip {
+  position: fixed;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hf-fig-space-2);
+  padding: 5px 8px;
+  border-radius: var(--hf-fig-radius-sm);
+  background-color: var(--hf-fig-bg-tooltip);
+  color: var(--hf-fig-text-primary);
+  font-size: var(--hf-fig-text-sm);
+  box-shadow: var(--hf-fig-shadow-menu);
+  pointer-events: none;
+  z-index: var(--hf-fig-z-tooltip);
+  white-space: nowrap;
+}
+
+.tooltip-shortcut {
+  padding: 1px 5px;
+  border-radius: var(--hf-fig-radius-xs);
+  background-color: rgba(255, 255, 255, 0.14);
+  font-family: var(--hf-fig-font-mono);
+  font-size: var(--hf-fig-text-xs);
+}
+
+.status-toast {
+  position: fixed;
+  left: 50%;
+  top: 52px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: var(--hf-fig-radius-md);
+  background-color: #181818;
+  color: var(--hf-fig-text-primary);
+  font-size: var(--hf-fig-text-sm);
+  box-shadow: var(--hf-fig-shadow-menu);
+  z-index: var(--hf-fig-z-toast);
+  white-space: nowrap;
+}

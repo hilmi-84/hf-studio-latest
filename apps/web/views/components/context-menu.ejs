@@ -1,0 +1,83 @@
+<div class="context-menu" data-component="context-menu" hidden role="menu" aria-label="Context menu">
+  <button type="button" class="menu-item" role="menuitem" data-context-action="page-rename" data-context-group="page" hidden>
+    <span>Rename page</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="page-duplicate" data-context-group="page" hidden>
+    <span>Duplicate page</span>
+  </button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem" data-context-action="page-delete" data-context-group="page" hidden>
+    <span>Delete page</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="rename" data-context-group="editor" data-requires-node="true">
+    <span>Rename layer</span><span class="menu-shortcut">F2</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="duplicate" data-context-group="editor" data-requires-node="true">
+    <span>Duplicate</span><span class="menu-shortcut">Ctrl+D</span>
+  </button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem" data-context-action="delete" data-context-group="editor" data-requires-node="true">
+    <span>Delete</span><span class="menu-shortcut">Del</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="toggle-visibility" data-context-group="editor" data-requires-node="true">
+    <span data-context-label="visibility">Hide layer</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="toggle-lock" data-context-group="editor" data-requires-node="true">
+    <span data-context-label="lock">Lock layer</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-separator="component" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="create-component" data-context-group="editor" data-requires-node="true">
+    <span>Create component</span><span class="menu-shortcut">Ctrl+Alt+K</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="create-instance" data-context-group="editor" data-requires-component="true">
+    <span>Create instance</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="go-to-main" data-context-group="editor" data-requires-instance="true">
+    <span>Go to main component</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="reset-overrides" data-context-group="editor" data-requires-instance="true">
+    <span>Reset all overrides</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="detach-instance" data-context-group="editor" data-requires-instance="true">
+    <span>Detach instance</span><span class="menu-shortcut">Ctrl+Alt+B</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="edit-vector" data-context-group="editor" data-requires-node="true">
+    <span>Edit vector path</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="convert-to-vector" data-context-group="editor" data-requires-node="true">
+    <span>Convert to vector</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="toggle-mask" data-context-group="editor" data-requires-node="true">
+    <span data-context-label="mask">Use as mask</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="boolean-union" data-context-group="editor" data-requires-boolean="true">
+    <span>Union selection</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="boolean-subtract" data-context-group="editor" data-requires-boolean="true">
+    <span>Subtract selection</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="boolean-intersect" data-context-group="editor" data-requires-boolean="true">
+    <span>Intersect selection</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="boolean-exclude" data-context-group="editor" data-requires-boolean="true">
+    <span>Exclude selection</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="copy" data-context-group="editor" data-requires-node="true">
+    <span>Copy</span><span class="menu-shortcut">Ctrl+C</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="paste" data-context-group="editor">
+    <span>Paste Here</span><span class="menu-shortcut">Ctrl+V</span>
+  </button>
+  <div class="menu-separator" role="separator" data-context-group="editor"></div>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="zoom-100" data-context-group="editor">
+    <span>Zoom to 100%</span><span class="menu-shortcut">Shift+0</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="zoom-fit" data-context-group="editor">
+    <span>Zoom to fit</span><span class="menu-shortcut">Shift+1</span>
+  </button>
+  <button type="button" class="menu-item" role="menuitem" data-context-action="toggle-grid" data-context-group="editor">
+    <span>Toggle grid</span>
+  </button>
+</div>

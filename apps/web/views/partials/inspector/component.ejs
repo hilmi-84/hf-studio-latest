@@ -1,0 +1,87 @@
+<div class="component-prop-stack" data-component-inspector>
+  <!-- Main Component selected -->
+  <div class="component-state-block" data-comp-state="main" hidden>
+    <div class="comp-identity-row">
+      <svg class="icon icon-sm comp-accent-icon" aria-hidden="true"><use href="#ico-component" /></svg>
+      <span class="comp-identity-label">Main component</span>
+      <span class="comp-count-tag" data-comp-instance-count>0 inst</span>
+    </div>
+    <div class="comp-id-text" data-comp-id-display></div>
+
+    <label class="comp-field-label" for="comp-description-input">Description</label>
+    <input
+      type="text"
+      id="comp-description-input"
+      class="comp-text-input"
+      data-comp-description-input
+      placeholder="Optional usage note..."
+      autocomplete="off"
+    />
+
+    <div class="graphics-btn-row">
+      <button type="button" class="prop-action-btn prop-action-component flex-1" data-action="comp-insert-instance">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-instance" /></svg>
+        <span>Insert instance</span>
+      </button>
+      <button type="button" class="prop-action-btn prop-action-danger" data-action="comp-delete-request">
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Instance selected -->
+  <div class="component-state-block" data-comp-state="instance" hidden>
+    <div class="comp-identity-row">
+      <svg class="icon icon-sm comp-accent-icon" aria-hidden="true"><use href="#ico-instance" /></svg>
+      <span class="comp-identity-label" data-comp-main-name>Component Instance</span>
+      <span class="comp-count-tag" data-comp-override-count>0 ovr</span>
+    </div>
+    <p class="prop-status-note is-warning" data-comp-missing-note hidden>
+      Main component is missing from this document.
+    </p>
+
+    <div class="graphics-btn-row">
+      <button type="button" class="prop-action-btn flex-1" data-action="comp-go-main">
+        <span>Go to main</span>
+      </button>
+      <button type="button" class="prop-action-btn flex-1" data-action="comp-detach">
+        <span>Detach</span>
+      </button>
+    </div>
+
+    <button type="button" class="prop-action-btn" data-action="comp-reset-all" disabled>
+      <span>Reset all overrides</span>
+    </button>
+
+    <div class="comp-overrides-block" data-comp-inner-block hidden>
+      <span class="prop-row-label">Layer overrides</span>
+      <select class="comp-select" data-comp-target-select aria-label="Select layer to override"></select>
+
+      <div class="comp-override-editor" data-comp-override-editor hidden>
+        <div class="comp-field-row">
+          <label class="comp-field-label" for="comp-ovr-name">Name</label>
+          <input type="text" id="comp-ovr-name" class="comp-text-input" data-comp-ovr-name autocomplete="off" />
+        </div>
+        <div class="comp-field-row" data-comp-ovr-text-row hidden>
+          <label class="comp-field-label" for="comp-ovr-text">Text</label>
+          <input type="text" id="comp-ovr-text" class="comp-text-input" data-comp-ovr-text autocomplete="off" />
+        </div>
+        <div class="comp-field-row comp-field-inline">
+          <label class="comp-field-label" for="comp-ovr-fill">Fill</label>
+          <input type="text" id="comp-ovr-fill" class="comp-text-input comp-input-sm" data-comp-ovr-fill placeholder="#0D99FF" autocomplete="off" />
+          <label class="comp-field-label" for="comp-ovr-opacity">Opacity</label>
+          <input type="number" id="comp-ovr-opacity" class="comp-text-input comp-input-xs" data-comp-ovr-opacity min="0" max="100" step="1" />
+        </div>
+        <div class="graphics-btn-row">
+          <button type="button" class="prop-action-btn flex-1" data-action="comp-apply-override">Apply override</button>
+          <button type="button" class="prop-action-btn" data-action="comp-reset-target">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-active-overrides" data-comp-active-list hidden>
+      <span class="prop-row-label">Active overrides</span>
+      <div class="comp-override-chips" data-comp-override-chips></div>
+    </div>
+  </div>
+</div>

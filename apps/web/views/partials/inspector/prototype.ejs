@@ -1,0 +1,89 @@
+<div class="prototype-panel" data-component="prototype-panel">
+  <div class="proto-section">
+    <div class="proto-section-header">
+      <span class="proto-section-title" data-proto-flows-title>Flows</span>
+      <div class="proto-header-actions">
+        <button
+          type="button"
+          class="proto-icon-btn"
+          data-action="proto-add-flow"
+          title="Add flow starting point"
+          aria-label="Add flow"
+          hidden
+        >
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-plus" /></svg>
+        </button>
+        <button
+          type="button"
+          class="proto-icon-btn"
+          data-action="proto-remove-flow"
+          title="Remove flow starting point"
+          aria-label="Remove flow"
+          hidden
+        >
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-minus" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="proto-flows-list" data-proto-flows-list>
+      <div class="proto-empty-note proto-empty-note--plain">Select a frame to add a flow starting point.</div>
+    </div>
+  </div>
+
+  <div class="proto-divider" data-proto-interactions-divider aria-hidden="true" hidden></div>
+
+  <div class="proto-section" data-proto-interactions-section hidden>
+    <div class="proto-section-header">
+      <span class="proto-section-title">Interaction</span>
+      <div class="proto-header-actions">
+        <button
+          type="button"
+          class="proto-icon-btn"
+          data-action="proto-add-interaction"
+          title="Add interaction to selected layer"
+          aria-label="Add interaction"
+        >
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-plus" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="proto-selection-hint" data-proto-selection-label>No layer selected</div>
+    <div class="proto-interactions-list" data-proto-interactions-list>
+      <div class="proto-empty-note">Select a frame or layer to configure triggers, actions, and transitions.</div>
+    </div>
+  </div>
+
+  <div class="proto-divider" data-proto-preferences-divider aria-hidden="true" hidden></div>
+
+  <div class="proto-section" data-proto-preferences-section hidden>
+    <div class="proto-section-header">
+      <span class="proto-section-title">Preferences</span>
+    </div>
+    <div class="proto-field-grid proto-preferences-grid">
+      <span class="proto-field-label">Scroll overflow</span>
+      <select class="proto-select proto-scroll-select" data-proto-scroll-select aria-label="Scroll overflow">
+        <option value="none">No scrolling</option>
+        <option value="horizontal">Horizontal</option>
+        <option value="vertical">Vertical</option>
+        <option value="both">Both directions</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="proto-divider" aria-hidden="true"></div>
+
+  <div class="proto-section proto-preview-cta-wrap">
+    <button
+      type="button"
+      class="hf-btn hf-btn-primary proto-play-all-btn"
+      data-action="present-prototype"
+      aria-label="Present prototype preview"
+    >
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-play" /></svg>
+      <span>Present Prototype</span>
+    </button>
+    <p class="proto-limitation-note">
+      Supported transitions: Instant, Dissolve, Move in/out, Push, Slide in/out. Drag the + handle on a frame edge to connect frames.
+    </p>
+  </div>
+</div>

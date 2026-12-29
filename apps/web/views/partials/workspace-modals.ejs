@@ -1,0 +1,273 @@
+<!-- Create Project Modal (Popup styled like Create Folder) -->
+<%
+  const modalCreateOrder = ['frame', 'cut', 'deck', 'sketch', 'doc'];
+  const modalCreateMap = new Map(
+    (Array.isArray(safeStudioProducts) ? safeStudioProducts : []).map((p) => [p.id, p]),
+  );
+  const modalCreateFallback = {
+    frame: { id: 'frame', name: 'HF Frame', isAvailable: true, logoUrl: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png', tagline: 'Vector & UI design editor' },
+    cut: { id: 'cut', name: 'HF Cut', isAvailable: false, logoUrl: null, tagline: 'Video editing & timeline' },
+    deck: { id: 'deck', name: 'HF Deck', isAvailable: false, logoUrl: null, tagline: 'Presentations & slide decks' },
+    sketch: { id: 'sketch', name: 'HF Sketch', isAvailable: false, logoUrl: null, tagline: 'Freehand drawing & boards' },
+    doc: { id: 'doc', name: 'HF Doc', isAvailable: false, logoUrl: null, tagline: 'Rich documents & specs' },
+  };
+  const modalCreateProducts = modalCreateOrder
+    .map((pid) => {
+      const base = modalCreateMap.get(pid) || modalCreateFallback[pid];
+      return base ? { ...base, tagline: modalCreateFallback[pid]?.tagline || '' } : null;
+    })
+    .filter(Boolean);
+%>
+<div class="site-modal-backdrop" data-site-modal="create-project" hidden role="dialog" aria-modal="true" aria-labelledby="modal-create-project-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-create-project-title" class="site-modal-title">Create Project</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <p class="ws-create-modal-subtitle">Choose an HF Studio product to start a new project.</p>
+      <div class="ws-create-modal-list">
+        <% for (const prod of modalCreateProducts) { %>
+          <% if (prod.isAvailable) { %>
+            <form class="ws-create-modal-form" method="POST" action="/files/new" data-single-submit-form>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="title" value="Untitled" />
+              <input type="hidden" name="product" value="<%= prod.id %>" />
+              <input type="hidden" name="folderId" value="<%= activeFolder ? activeFolder.id : '' %>" />
+              <input type="hidden" name="idempotencyKey" value="" data-idempotency-input />
+              <button
+                type="submit"
+                class="ws-create-modal-item"
+                data-create-product="<%= prod.id %>"
+                data-submit-btn
+              >
+                <span class="ws-create-modal-item-icon is-emblem" aria-hidden="true">
+                  <% if (prod.logoUrl) { %>
+                    <img src="<%= prod.logoUrl %>" alt="" width="20" height="20" />
+                  <% } %>
+                </span>
+                <span class="ws-create-modal-item-copy">
+                  <span class="ws-create-modal-item-name" data-submit-label><%= prod.name %></span>
+                  <% if (prod.tagline) { %>
+                    <span class="ws-create-modal-item-desc"><%= prod.tagline %></span>
+                  <% } %>
+                </span>
+                <span class="ws-create-modal-item-arrow" aria-hidden="true">→</span>
+              </button>
+            </form>
+          <% } else { %>
+            <button
+              type="button"
+              class="ws-create-modal-item is-disabled"
+              disabled
+              aria-disabled="true"
+              data-create-product="<%= prod.id %>"
+            >
+              <span class="ws-create-modal-item-icon" aria-hidden="true">
+                <% if (prod.id === 'cut') { %>
+                  <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M5 3v10M11 3v10M2 6.5h3M11 6.5h3M2 9.5h3M11 9.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  </svg>
+                <% } else if (prod.id === 'deck') { %>
+                  <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M8 11.25V14M5.25 14h5.5M5.25 6.25h5.5M5.25 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                <% } else if (prod.id === 'sketch') { %>
+                  <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M10.75 2.75l2.5 2.5L6.5 12l-3.5.75L3.75 9.25l7-6.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                    <path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                  </svg>
+                <% } else { %>
+                  <svg class="ws-create-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 2.25h5.5L12.75 5.5v8.25A1 1 0 0 1 11.75 14.75H4a1 1 0 0 1-1-1V3.25a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                    <path d="M9.25 2.25v3.5h3.5M5.5 8.5h5M5.5 11h3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                <% } %>
+              </span>
+              <span class="ws-create-modal-item-copy">
+                <span class="ws-create-modal-item-name"><%= prod.name %></span>
+                <% if (prod.tagline) { %>
+                  <span class="ws-create-modal-item-desc"><%= prod.tagline %></span>
+                <% } %>
+              </span>
+              <span class="ws-create-item-soon">Coming Soon</span>
+            </button>
+          <% } %>
+        <% } %>
+      </div>
+      <div class="site-modal-footer">
+        <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Folder Modal -->
+<div class="site-modal-backdrop" data-site-modal="create-folder" hidden role="dialog" aria-modal="true" aria-labelledby="modal-create-folder-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-create-folder-title" class="site-modal-title">Create Folder</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="/files/folder">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <div class="site-field">
+          <label class="site-label" for="create-folder-name">Folder Name</label>
+          <input id="create-folder-name" class="site-input" type="text" name="name" maxlength="80" required />
+        </div>
+        <div class="site-field">
+          <label class="site-label" for="create-folder-parent">Parent Folder (Optional)</label>
+          <select id="create-folder-parent" class="site-select" name="parentId" data-create-folder-parent>
+            <option value="">Workspace Root</option>
+            <% for (const f of (typeof hierarchyFolders !== 'undefined' ? hierarchyFolders : folders)) { %>
+              <option value="<%= f.id %>" data-folder-parent-id="<%= f.parentId || '' %>" data-folder-name="<%= f.name %>"><%= f.indentedLabel || f.name %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--primary">Create Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Folder Modal -->
+<div class="site-modal-backdrop" data-site-modal="rename-folder" hidden role="dialog" aria-modal="true" aria-labelledby="modal-rename-folder-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-rename-folder-title" class="site-modal-title">Rename Folder</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="/files/folder/__id__/rename" data-rename-folder-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <div class="site-field">
+          <label class="site-label" for="rename-folder-input">Folder Name</label>
+          <input id="rename-folder-input" class="site-input" type="text" name="name" maxlength="80" required data-rename-folder-input />
+        </div>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--primary">Save Name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Move Folder Modal -->
+<div class="site-modal-backdrop" data-site-modal="move-folder" hidden role="dialog" aria-modal="true" aria-labelledby="modal-move-folder-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-move-folder-title" class="site-modal-title">Move Folder</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="/files/folder/__id__/move" data-move-folder-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <p class="site-field-hint" data-move-folder-label></p>
+        <div class="site-field">
+          <label class="site-label" for="move-folder-parent">Destination Parent Folder</label>
+          <select id="move-folder-parent" class="site-select" name="parentId" data-move-folder-select>
+            <option value="">Workspace Root</option>
+            <% for (const f of (typeof hierarchyFolders !== 'undefined' ? hierarchyFolders : folders)) { %>
+              <option value="<%= f.id %>" data-folder-parent-id="<%= f.parentId || '' %>" data-folder-name="<%= f.name %>"><%= f.indentedLabel || f.name %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--primary">Move Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Project Modal -->
+<div class="site-modal-backdrop" data-site-modal="rename-project" hidden role="dialog" aria-modal="true" aria-labelledby="modal-rename-project-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-rename-project-title" class="site-modal-title">Rename Project</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="/files/project/__slug__/rename" data-rename-project-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <div class="site-field">
+          <label class="site-label" for="rename-project-input">Project Title</label>
+          <input id="rename-project-input" class="site-input" type="text" name="title" maxlength="120" required data-rename-project-input />
+        </div>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--primary">Rename</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Move Project Modal -->
+<div class="site-modal-backdrop" data-site-modal="move-project" hidden role="dialog" aria-modal="true" aria-labelledby="modal-move-project-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-move-project-title" class="site-modal-title">Move Project</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="/files/project/__slug__/move" data-move-project-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <p class="site-field-hint" data-move-project-label></p>
+        <div class="site-field">
+          <label class="site-label" for="move-project-folder">Destination Folder</label>
+          <select id="move-project-folder" class="site-select" name="folderId" data-move-project-select>
+            <option value="">All Projects (No Folder)</option>
+            <% for (const f of (typeof hierarchyFolders !== 'undefined' ? hierarchyFolders : folders)) { %>
+              <option value="<%= f.id %>" data-folder-parent-id="<%= f.parentId || '' %>" data-folder-name="<%= f.name %>"><%= f.indentedLabel || f.name %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--primary">Move Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Permanent Action Modal -->
+<div class="site-modal-backdrop" data-site-modal="confirm-danger" hidden role="dialog" aria-modal="true" aria-labelledby="modal-danger-title">
+  <div class="site-modal">
+    <div class="site-modal-header">
+      <h2 id="modal-danger-title" class="site-modal-title" data-danger-title-el>Confirm Action</h2>
+      <button type="button" class="ws-action-chip" data-close-site-modal>Close</button>
+    </div>
+    <div class="site-modal-body">
+      <form class="site-form" method="POST" action="" data-danger-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+        <div class="site-alert site-alert--error site-modal-error" data-modal-error role="alert" hidden></div>
+        <p class="site-status-copy" data-danger-copy-el></p>
+        <div class="site-modal-footer">
+          <button type="button" class="site-btn site-btn--secondary" data-close-site-modal>Cancel</button>
+          <button type="submit" class="site-btn site-btn--danger" data-danger-submit-el>Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

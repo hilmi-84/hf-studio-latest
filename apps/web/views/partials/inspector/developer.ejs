@@ -1,0 +1,118 @@
+<div class="dev-panel" data-component="developer-panel">
+  <div class="dev-panel-topbar">
+    <div class="dev-preset-bar">
+      <label id="dev-viewport-preset-label" class="dev-preset-label" for="dev-viewport-preset-trigger">Preview</label>
+      <%- include('../../components/custom-dropdown', {
+        id: 'dev-viewport-preset',
+        roleKey: 'dev-preset',
+        wrapperClass: 'hf-select--dev-preview',
+        ariaLabel: 'Responsive viewport preset',
+        selectedValue: 'canvas',
+        options: [
+          { value: 'canvas', label: 'Canvas (Actual)' },
+          { value: 'desktop', label: 'Desktop · 1440×900' },
+          { value: 'tablet', label: 'Tablet · 768×1024' },
+          { value: 'mobile', label: 'Mobile · 375×812' },
+        ]
+      }) %>
+    </div>
+    <p class="dev-preset-note" data-dev-preset-note>Inspecting document canvas coordinates</p>
+  </div>
+
+  <div class="dev-view-bar">
+    <label id="dev-view-select-label" class="dev-preset-label" for="dev-view-select-trigger">Section</label>
+    <%- include('../../components/custom-dropdown', {
+      id: 'dev-view-select',
+      roleKey: 'dev-view',
+      wrapperClass: 'hf-select--dev-view',
+      ariaLabel: 'Developer inspection views',
+      selectedValue: 'inspect',
+      options: [
+        { value: 'inspect', label: 'Inspect' },
+        { value: 'code', label: 'Code' },
+        { value: 'tokens', label: 'Tokens' },
+        { value: 'assets', label: 'Assets' },
+        { value: 'handoff', label: 'Export' },
+      ]
+    }) %>
+  </div>
+
+  <div class="dev-scope-bar">
+    <span class="dev-selection-title" data-dev-selection-title>No selection</span>
+    <div class="dev-scope-switch" role="group" aria-label="Inspection scope">
+      <button type="button" class="dev-scope-btn is-active" data-dev-scope="selection" aria-pressed="true">Selection</button>
+      <button type="button" class="dev-scope-btn" data-dev-scope="page" aria-pressed="false">Page</button>
+    </div>
+  </div>
+
+  <div class="dev-feedback" data-dev-feedback role="status" aria-live="polite" hidden></div>
+
+  <section class="dev-tabpanel" data-dev-tabpanel="inspect" role="tabpanel" aria-label="Property inspector">
+    <div class="dev-section">
+      <h3 class="dev-section-title">Layout</h3>
+      <div class="dev-prop-list" data-dev-props="layout"></div>
+    </div>
+
+    <div class="dev-section">
+      <h3 class="dev-section-title">Measurements &amp; Spacing</h3>
+      <div class="dev-prop-list" data-dev-props="measurements"></div>
+    </div>
+
+    <div class="dev-section">
+      <h3 class="dev-section-title">Appearance</h3>
+      <div class="dev-prop-list" data-dev-props="appearance"></div>
+    </div>
+
+    <div class="dev-section" data-dev-section="typography" hidden>
+      <h3 class="dev-section-title">Typography</h3>
+      <div class="dev-prop-list" data-dev-props="typography"></div>
+    </div>
+
+    <div class="dev-section">
+      <h3 class="dev-section-title">Layer &amp; Provenance</h3>
+      <div class="dev-prop-list" data-dev-props="other"></div>
+    </div>
+  </section>
+
+  <section class="dev-tabpanel" data-dev-tabpanel="code" role="tabpanel" aria-label="Code inspection" hidden>
+    <div class="dev-code-toolbar">
+      <div class="dev-code-tabs" role="tablist" aria-label="Generated code format">
+        <button type="button" class="dev-code-tab is-active" role="tab" aria-selected="true" data-dev-code-tab="css">CSS</button>
+        <button type="button" class="dev-code-tab" role="tab" aria-selected="false" data-dev-code-tab="html">HTML</button>
+        <button type="button" class="dev-code-tab" role="tab" aria-selected="false" data-dev-code-tab="ejs">EJS</button>
+      </div>
+      <button type="button" class="btn-secondary dev-copy-primary-btn" data-dev-copy-code>Copy CSS</button>
+    </div>
+
+    <label class="dev-token-toggle">
+      <input type="checkbox" data-dev-use-tokens />
+      <span>Reference CSS design token variables</span>
+    </label>
+
+    <pre class="dev-code-pre"><code class="dev-code-block" data-dev-code-output></code></pre>
+  </section>
+
+  <section class="dev-tabpanel" data-dev-tabpanel="tokens" role="tabpanel" aria-label="Design tokens" hidden>
+    <div class="dev-section-actions">
+      <span class="dev-section-hint">Derived CSS custom properties</span>
+      <button type="button" class="btn-secondary dev-copy-primary-btn" data-dev-copy-tokens>Copy :root CSS</button>
+    </div>
+    <div class="dev-prop-list" data-dev-tokens-list></div>
+  </section>
+
+  <section class="dev-tabpanel" data-dev-tabpanel="assets" role="tabpanel" aria-label="Referenced assets" hidden>
+    <div class="dev-section-actions">
+      <span class="dev-section-hint">Referenced project image assets</span>
+      <button type="button" class="dev-mini-copy-btn" data-dev-refresh-assets>Refresh</button>
+    </div>
+    <div class="dev-assets-list" data-dev-assets-list></div>
+  </section>
+
+  <section class="dev-tabpanel" data-dev-tabpanel="handoff" role="tabpanel" aria-label="Design handoff export" hidden>
+    <div class="dev-handoff-actions">
+      <button type="button" class="btn-primary dev-download-zip-btn" data-dev-download-handoff>Download Handoff ZIP</button>
+      <p class="dev-section-hint">Includes index.html, index.ejs, styles.css, tokens.css, manifest.json, REPORT.md, and assets.</p>
+    </div>
+    <div class="dev-handoff-report" data-dev-handoff-report></div>
+  </section>
+</div>

@@ -1,0 +1,210 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/admin">Admin Console</a>
+          <span>/</span>
+          <a href="/admin/users">Users</a>
+          <span>/</span>
+          <span><%= targetUser.displayName %></span>
+        </nav>
+        <h1 class="ws-page-title"><%= targetUser.displayName %></h1>
+        <p class="ws-page-subtitle">
+          <code class="site-code">@<%= targetUser.username %></code> · <%= targetUser.email %> ·
+          <%= targetUser.projectCount %> project<%= targetUser.projectCount === 1 ? '' : 's' %> ·
+          <%= targetUser.folderCount %> folder<%= targetUser.folderCount === 1 ? '' : 's' %>
+        </p>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin/users">Back to Users</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="site-alert site-alert--success" role="status"><%= success %></div>
+      <% } %>
+
+      <% if (resetTempPasswordOnce) { %>
+        <div class="secret-reveal-box" role="status" data-one-time-password-box>
+          <p class="site-field-hint">One-time reset temporary password (shown once; existing user sessions revoked):</p>
+          <div class="secret-reveal-row">
+            <code class="secret-reveal-value" data-copy-value><%= resetTempPasswordOnce %></code>
+            <button type="button" class="site-btn site-btn--secondary site-btn--sm" data-copy-trigger>Copy Password</button>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="admin-grid-2">
+        <section class="admin-panel" aria-labelledby="edit-profile-heading">
+          <h2 id="edit-profile-heading" class="admin-panel-title">Profile, Role &amp; Status</h2>
+          <form class="site-form" method="POST" action="/admin/users/<%= targetUser.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="site-field">
+              <label class="site-label" for="detail-username">Username</label>
+              <input id="detail-username" class="site-input" type="text" name="username" value="<%= targetUser.username %>" required />
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="detail-email">Email</label>
+              <input id="detail-email" class="site-input" type="email" name="email" value="<%= targetUser.email %>" required />
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="detail-display-name">Display Name</label>
+              <input id="detail-display-name" class="site-input" type="text" name="displayName" value="<%= targetUser.displayName %>" required />
+            </div>
+
+            <div class="admin-grid-2">
+              <div class="site-field">
+                <label class="site-label" for="detail-role">Role</label>
+                <select id="detail-role" class="site-select" name="role">
+                  <option value="user" <%= targetUser.role === 'user' ? 'selected' : '' %>>User</option>
+                  <option value="admin" <%= targetUser.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+                </select>
+              </div>
+
+              <div class="site-field">
+                <label class="site-label" for="detail-status">Account Status</label>
+                <select id="detail-status" class="site-select" name="status">
+                  <option value="active" <%= targetUser.status === 'active' ? 'selected' : '' %>>Active</option>
+                  <option value="disabled" <%= targetUser.status === 'disabled' ? 'selected' : '' %>>Disabled</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="site-field-hint">Disabling an account revokes active sessions immediately. The last active administrator cannot be demoted or disabled.</p>
+
+            <div>
+              <button type="submit" class="site-btn site-btn--primary">Save Changes</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="reset-pw-heading">
+          <h2 id="reset-pw-heading" class="admin-panel-title">Reset Password</h2>
+          <p class="site-field-hint">
+            Issues a new temporary password, revokes active sessions, and requires a password update on next login.
+          </p>
+
+          <form class="site-form" method="POST" action="/admin/users/<%= targetUser.id %>/reset-password">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="site-field">
+              <label class="site-label" for="reset-temp-pw">Custom Temporary Password (Optional)</label>
+              <input
+                id="reset-temp-pw"
+                class="site-input"
+                type="text"
+                name="temporaryPassword"
+                minlength="8"
+                maxlength="128"
+                placeholder="Leave blank to generate securely"
+              />
+            </div>
+            <div>
+              <button type="submit" class="site-btn site-btn--secondary">Reset Password &amp; Revoke Sessions</button>
+            </div>
+          </form>
+
+          <div class="admin-divider" role="separator"></div>
+
+          <h3 class="admin-panel-title">Delete Account</h3>
+          <% if (isSelf) { %>
+            <p class="site-field-hint">You cannot delete your own active administrator account while signed in.</p>
+          <% } else { %>
+            <form class="site-form" method="POST" action="/admin/users/<%= targetUser.id %>/delete" data-delete-user-form data-expected-username="<%= targetUser.username %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+              <% if (targetUser.projectCount > 0) { %>
+                <div class="site-alert site-alert--warning">
+                  This user owns <strong><%= targetUser.projectCount %></strong> project(s). Choose whether to reassign them to another active user or permanently purge all projects.
+                </div>
+
+                <div class="site-field">
+                  <label class="site-label" for="delete-policy">Owned Projects Policy</label>
+                  <select id="delete-policy" class="site-select" name="projectPolicy" data-project-policy-select>
+                    <option value="reassign">Reassign projects &amp; folders to another user</option>
+                    <option value="purge">Permanently delete user and all owned projects</option>
+                  </select>
+                </div>
+
+                <div class="site-field" data-reassign-field>
+                  <label class="site-label" for="delete-reassign-user">Recipient Active User</label>
+                  <select id="delete-reassign-user" class="site-select" name="reassignToUserId">
+                    <% for (const candidate of reassignCandidates) { %>
+                      <option value="<%= candidate.id %>"><%= candidate.displayName %> (@<%= candidate.username %>)</option>
+                    <% } %>
+                  </select>
+                </div>
+              <% } else { %>
+                <input type="hidden" name="projectPolicy" value="reject" />
+                <p class="site-field-hint">This account owns 0 projects and can be removed safely.</p>
+              <% } %>
+
+              <div class="site-field">
+                <label class="site-label" for="confirm-delete-username">Type <code class="site-code"><%= targetUser.username %></code> to confirm deletion</label>
+                <input
+                  id="confirm-delete-username"
+                  class="site-input"
+                  type="text"
+                  required
+                  data-confirm-username-input
+                  placeholder="<%= targetUser.username %>"
+                />
+              </div>
+
+              <div>
+                <button type="submit" class="site-btn site-btn--danger" data-delete-user-btn disabled>
+                  Delete User Account
+                </button>
+              </div>
+            </form>
+          <% } %>
+        </section>
+      </div>
+
+      <section class="admin-panel" aria-labelledby="user-activity-heading">
+        <h2 id="user-activity-heading" class="admin-panel-title">Account Audit Trail</h2>
+        <% if (targetUser.recentActivity.length === 0) { %>
+          <div class="ws-empty-state">
+            <p class="ws-empty-copy">No audit events recorded for this account.</p>
+          </div>
+        <% } else { %>
+          <div class="admin-table-wrap">
+            <table class="site-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% for (const log of targetUser.recentActivity) { %>
+                  <tr>
+                    <td><code class="site-code"><%= log.action %></code></td>
+                    <td><%= log.actorUsername ? `@${log.actorUsername}` : 'System' %></td>
+                    <td><%= new Date(log.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js"></script>
+<%- include('../layouts/foot') %>

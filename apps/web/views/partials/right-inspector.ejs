@@ -1,0 +1,153 @@
+<aside class="hf-fig-inspector" id="right-inspector-panel" data-component="right-inspector" aria-label="Properties inspector">
+  <div class="panel-header">
+    <%- include('../components/tab', {
+      group: 'inspector',
+      ariaLabel: 'Inspector tabs',
+      tabs: [
+        { id: 'design', label: 'Frame', active: true },
+        { id: 'prototype', label: 'Prototype', active: false }
+      ]
+    }) %>
+    <span class="panel-section-tag" data-dev-header-badge hidden>Dev Mode</span>
+    <span class="panel-section-tag" data-field="zoom-percent">52%</span>
+  </div>
+
+  <div class="inspector-scroll" data-inspector-panel="design">
+    <%- include('../components/panel-section', {
+      sectionId: 'position',
+      title: 'Position',
+      titleField: 'selected-node-label',
+      showSelectionControls: true,
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/position'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'component',
+      title: 'Component',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/component'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'page-bg',
+      title: 'Page Background',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: false,
+      bodyPartial: '../partials/inspector/page-background'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'dimensions',
+      title: 'Dimensions',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/dimensions'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'constraints',
+      title: 'Constraints',
+      tag: 'Placeholder',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/constraints'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'appearance',
+      title: 'Appearance',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/appearance'
+    }) %>
+
+    <div class="inspector-text-sections" data-text-only-section hidden>
+      <%- include('../components/panel-section', {
+        sectionId: 'typography',
+        title: 'Typography',
+        tag: 'Live UI',
+        collapsible: true,
+        bodyPartial: '../partials/inspector/typography'
+      }) %>
+
+      <%- include('../components/panel-section', {
+        sectionId: 'text-format',
+        title: 'Text Format',
+        tag: 'Live UI',
+        collapsible: true,
+        bodyPartial: '../partials/inspector/text-format'
+      }) %>
+    </div>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'fill',
+      title: 'Fill',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/fill'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'stroke',
+      title: 'Stroke',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/stroke'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'graphics',
+      title: 'Vector & Mask',
+      tag: 'Live UI',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/graphics'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'effects',
+      title: 'Effects',
+      tag: 'Placeholder',
+      collapsible: true,
+      initiallyHidden: true,
+      bodyPartial: '../partials/inspector/effects'
+    }) %>
+
+    <%- include('../components/panel-section', {
+      sectionId: 'export',
+      title: 'Export',
+      collapsible: true,
+      initiallyHidden: true,
+      headerAction: {
+        action: 'export-add-setting',
+        icon: 'ico-plus',
+        label: 'Add export configuration',
+        title: 'Add export configuration',
+      },
+      bodyPartial: '../partials/inspector/export'
+    }) %>
+  </div>
+
+  <div class="inspector-scroll" data-inspector-panel="prototype" hidden>
+    <%- include('../components/panel-section', {
+      sectionId: 'prototype-interactions',
+      title: 'Prototype',
+      tag: 'Live UI',
+      collapsible: false,
+      bodyPartial: '../partials/inspector/prototype'
+    }) %>
+  </div>
+
+  <div class="inspector-scroll dev-inspector-scroll" data-inspector-panel="dev" hidden>
+    <%- include('../partials/inspector/developer') %>
+  </div>
+</aside>

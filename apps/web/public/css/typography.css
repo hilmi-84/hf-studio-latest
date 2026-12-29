@@ -1,0 +1,41 @@
+body {
+  font-family: var(--hf-fig-font-body);
+  font-size: var(--hf-fig-text-md);
+  font-weight: var(--hf-fig-weight-regular);
+  line-height: var(--hf-fig-leading-normal);
+  letter-spacing: var(--hf-fig-tracking-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--hf-fig-font-display);
+  letter-spacing: var(--hf-fig-tracking-tight);
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--hf-fig-font-mono);
+}
+
+.text-primary {
+  color: var(--hf-fig-text-primary);
+}
+
+.text-secondary {
+  color: var(--hf-fig-text-secondary);
+}
+
+.text-muted {
+  color: var(--hf-fig-text-muted);
+}
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

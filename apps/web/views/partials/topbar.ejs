@@ -1,0 +1,145 @@
+<header class="hf-fig-topbar" role="banner">
+  <div class="topbar-left">
+    <%
+      const topbarIsReadOnly = typeof isReadOnly !== 'undefined' && Boolean(isReadOnly);
+      const topbarIsDemo = typeof isDemo !== 'undefined' && Boolean(isDemo);
+      const topbarMenuItems = [
+        { label: topbarIsDemo ? 'Back to landing page' : 'Back to workspace files', menuAction: 'back-to-files' },
+        ...(!topbarIsReadOnly ? [
+          { label: topbarIsDemo ? 'New blank demo document' : 'New design project', menuAction: 'new-file' },
+          ...(topbarIsDemo ? [
+            { label: 'Demo Documents...', menuAction: 'open-demo-switcher' },
+            { label: 'Export .hf-frame.json Package...', menuAction: 'export-demo-package' },
+            { label: 'Import .hf-frame.json Package...', menuAction: 'import-demo-package' },
+          ] : []),
+          { label: 'Import image...', menuAction: 'import-image' },
+          { label: 'Manage fonts...', menuAction: 'open-font-manager' },
+          { label: 'Web to Frame...', menuAction: 'open-web-to-frame' },
+          { label: 'Save changes now', shortcut: 'Ctrl+S', menuAction: 'save-snapshot' },
+        ] : []),
+        { type: 'separator' },
+        { label: 'Toggle workspace panels', shortcut: 'Ctrl+\\', menuAction: 'toggle-workspace' },
+        { label: 'Toggle pixel grid', shortcut: 'Grid', menuAction: 'toggle-grid' },
+        { label: 'Toggle rulers', shortcut: 'Rulers', menuAction: 'toggle-rulers' },
+        { type: 'separator' },
+        { label: 'Zoom to 100%', shortcut: 'Shift+0', menuAction: 'zoom-100' },
+        { label: 'Zoom to fit', shortcut: 'Shift+1', menuAction: 'zoom-fit' },
+        { type: 'separator' },
+        { label: 'About HF Frame', menuAction: 'about-hf-frame' }
+      ];
+    %>
+    <%- include('../components/dropdown', {
+      id: 'main-menu',
+      triggerClass: 'topbar-brand-btn',
+      triggerImg: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png',
+      triggerLabel: 'HF Frame',
+      triggerTooltip: 'HF Frame main menu',
+      items: topbarMenuItems
+    }) %>
+
+    <div class="topbar-history-group" role="group" aria-label="History controls">
+      <%- include('../components/icon-button', {
+        icon: 'ico-undo',
+        action: 'undo',
+        disabled: true,
+        tooltip: 'Undo',
+        shortcut: 'Ctrl+Z',
+        ariaLabel: 'Undo'
+      }) %>
+      <%- include('../components/icon-button', {
+        icon: 'ico-redo',
+        action: 'redo',
+        disabled: true,
+        tooltip: 'Redo',
+        shortcut: 'Ctrl+Shift+Z',
+        ariaLabel: 'Redo'
+      }) %>
+    </div>
+
+    <span class="topbar-divider" aria-hidden="true"></span>
+
+    <div class="doc-title-wrap">
+      <div class="doc-title-row">
+        <button type="button" class="doc-name-btn doc-name" data-field="doc-name" data-action="doc-rename-trigger" title="Click to rename project" aria-label="Rename project"><%= typeof docTitle !== 'undefined' ? docTitle : 'Untitled' %></button>
+        <input type="text" class="doc-name-input" data-field="doc-name-input" maxlength="120" aria-label="Project title" autocomplete="off" spellcheck="false" hidden />
+        <span class="doc-name-feedback" data-field="doc-name-feedback" role="alert" hidden></span>
+      </div>
+    </div>
+
+    <div class="autosave-indicator" data-component="autosave-indicator" data-save-state="<%= topbarIsReadOnly ? 'readonly' : 'saved' %>" role="status" aria-live="polite">
+      <span data-field="autosave-status"><%= topbarIsReadOnly ? 'View only · Read-only' : 'Saved' %></span>
+      <button type="button" class="autosave-retry-btn" data-action="autosave-retry" hidden>Retry</button>
+    </div>
+
+    <% const resolvedAppVersion = health?.appVersion || health?.version || ''; %>
+    <span class="file-status-pill" data-field="file-status" data-app-version="<%= resolvedAppVersion %>">
+      <%= resolvedAppVersion ? `HF Frame v${resolvedAppVersion}` : 'HF Frame' %>
+    </span>
+    <% if (topbarIsDemo) { %>
+      <span class="file-status-pill demo-mode-pill" data-field="demo-badge">Demo · Local Storage</span>
+    <% } %>
+  </div>
+
+  <div class="topbar-right">
+    <% if (!topbarIsReadOnly) { %>
+      <input
+        type="file"
+        class="visually-hidden-input"
+        multiple
+        accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.png,.jpg,.jpeg,.webp,.avif,.svg"
+        data-image-import-input
+        aria-label="Import image files"
+      />
+    <% } %>
+
+    <%- include('../components/dropdown', {
+      id: 'zoom-menu',
+      align: 'right',
+      triggerClass: 'zoom-trigger-btn',
+      triggerLabel: '52%',
+      triggerField: 'zoom-percent',
+      triggerTooltip: 'Zoom options',
+      items: [
+        { label: 'Zoom in', shortcut: 'Ctrl++', menuAction: 'zoom-in' },
+        { label: 'Zoom out', shortcut: 'Ctrl+-', menuAction: 'zoom-out' },
+        { type: 'separator' },
+        { label: 'Zoom to 50%', zoomPreset: '0.5' },
+        { label: 'Zoom to 100%', shortcut: 'Shift+0', zoomPreset: '1' },
+        { label: 'Zoom to 200%', zoomPreset: '2' },
+        { label: 'Zoom to fit', shortcut: 'Shift+1', zoomPreset: 'fit' }
+      ]
+    }) %>
+
+    <%- include('../components/icon-button', {
+      icon: 'ico-play',
+      action: 'present-prototype',
+      tooltip: 'Present prototype',
+      ariaLabel: 'Present prototype'
+    }) %>
+
+    <% if (topbarIsDemo) { %>
+      <button type="button" class="hf-fig-btn hf-fig-btn--secondary demo-docs-btn" data-action="open-demo-switcher" title="Switch, manage, or export local Demo documents">
+        Demo Docs
+      </button>
+    <% } %>
+
+    <% if (typeof isOwner === 'undefined' || isOwner) { %>
+      <%- include('../components/button', {
+        variant: 'primary',
+        className: 'share-btn',
+        label: 'Share',
+        action: 'open-share',
+        tooltip: 'Share document'
+      }) %>
+    <% } else if (topbarIsReadOnly) { %>
+      <span class="shared-editor-badge is-readonly" aria-label="Read-only view" title="Read-only shared document">View only</span>
+      <% if (typeof canOfferEditSignIn !== 'undefined' && canOfferEditSignIn) { %>
+        <a class="hf-fig-btn hf-fig-btn--primary share-btn" href="<%= typeof loginUrl !== 'undefined' && loginUrl ? loginUrl : '/login' %>">Sign in to edit</a>
+      <% } else if (typeof showPasswordPrompt !== 'undefined' && showPasswordPrompt) { %>
+        <a class="hf-fig-btn hf-fig-btn--primary share-btn" href="/files/settings?forcePasswordChange=1">Update password to edit</a>
+      <% } %>
+    <% } else { %>
+      <span class="shared-editor-badge" title="Editing a shared document">Shared · Edit</span>
+    <% } %>
+  </div>
+</header>

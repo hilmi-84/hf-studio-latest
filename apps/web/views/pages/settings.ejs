@@ -1,0 +1,133 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/workspace-sidebar', { activeView: 'settings', activeFolder: null, folders, trashedCount: stats.trashed, studioBrand, studioProducts, productCounts, activeProductId: '' }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <div class="ws-breadcrumbs">
+          <a href="/files">All Projects</a>
+          <span>/</span>
+          <span>Account Settings</span>
+        </div>
+        <h1 class="ws-page-title">Account Settings</h1>
+        <p class="ws-page-subtitle">Manage your profile details and account password.</p>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/files">Back to Workspace</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <% if (forcePasswordChange) { %>
+        <div class="site-alert site-alert--warning" role="alert">
+          <strong>Password update required:</strong> Your account currently uses a temporary password issued by an administrator. Please set a personal password before opening workspace files.
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="site-alert site-alert--success" role="status"><%= success %></div>
+      <% } %>
+
+      <div class="admin-grid-2">
+        <section class="admin-panel" aria-labelledby="profile-summary-heading">
+          <h2 id="profile-summary-heading" class="admin-panel-title">Account Profile</h2>
+          <table class="site-table">
+            <tbody>
+              <tr>
+                <th>Display Name</th>
+                <td><%= currentUser.displayName %></td>
+              </tr>
+              <tr>
+                <th>Username</th>
+                <td><code class="site-code">@<%= currentUser.username %></code></td>
+              </tr>
+              <tr>
+                <th>Email</th>
+                <td><%= currentUser.email %></td>
+              </tr>
+              <tr>
+                <th>Role</th>
+                <td>
+                  <span class="status-tag <%= currentUser.role === 'admin' ? 'status-tag--admin' : '' %>">
+                    <%= currentUser.role %>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th>Workspace Totals</th>
+                <td><%= stats.projects %> active · <%= stats.trashed %> in trash · <%= stats.folders %> folders</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="site-field-hint">Role and username changes are managed by your server administrator.</p>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="change-password-heading">
+          <h2 id="change-password-heading" class="admin-panel-title">Change Password</h2>
+          <form class="site-form" method="POST" action="/files/settings/password">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="site-field">
+              <label class="site-label" for="settings-current-password">Current Password</label>
+              <div class="site-input-group">
+                <input
+                  id="settings-current-password"
+                  class="site-input"
+                  type="password"
+                  name="currentPassword"
+                  autocomplete="current-password"
+                  required
+                />
+                <button type="button" class="site-input-toggle" data-toggle-password="settings-current-password">Show</button>
+              </div>
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="settings-new-password">New Password (min 8 characters)</label>
+              <div class="site-input-group">
+                <input
+                  id="settings-new-password"
+                  class="site-input"
+                  type="password"
+                  name="newPassword"
+                  minlength="8"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  required
+                />
+                <button type="button" class="site-input-toggle" data-toggle-password="settings-new-password">Show</button>
+              </div>
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="settings-confirm-password">Confirm New Password</label>
+              <input
+                id="settings-confirm-password"
+                class="site-input"
+                type="password"
+                name="confirmPassword"
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+
+            <div>
+              <button type="submit" class="site-btn site-btn--primary">Update Password</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/auth.js"></script>
+<%- include('../layouts/foot') %>

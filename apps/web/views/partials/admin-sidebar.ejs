@@ -1,0 +1,134 @@
+<%
+  const avatarInitial = (currentUser?.displayName || currentUser?.username || 'A').slice(0, 1).toUpperCase();
+  const accountMenuItems = [
+    {
+      label: 'Account Settings',
+      href: '/files/settings',
+    },
+    {
+      label: 'Workspace',
+      href: '/files/recent',
+    },
+    { type: 'separator' },
+  ];
+  accountMenuItems.push({
+    label: 'Log Out',
+    formAction: '/logout',
+    method: 'POST',
+    csrfToken,
+    danger: true,
+  });
+%>
+<aside class="ws-sidebar" aria-label="Admin Console navigation">
+  <div class="ws-sidebar-top">
+    <div class="ws-brand-row">
+      <a class="site-brand" href="/admin">
+        <img class="site-brand-mark site-brand-mark--studio" src="/assets/hf-studio-logo.png" alt="HF Studio" width="24" height="24" />
+        <span>HF Studio</span>
+      </a>
+      <span class="status-tag status-tag--admin">Admin</span>
+    </div>
+
+    <%- include('../components/dropdown', {
+      id: 'account-menu',
+      wrapperClass: 'ws-account-dropdown',
+      triggerClass: 'ws-account-trigger',
+      triggerAvatar: avatarInitial,
+      triggerLabel: currentUser.displayName,
+      triggerSubLabel: `@${currentUser.username} · ${currentUser.role}`,
+      triggerAriaLabel: 'Account menu',
+      menuClass: 'dropdown-menu--account',
+      align: 'left',
+      inlineChevron: true,
+      header: {
+        avatarText: avatarInitial,
+        title: currentUser.displayName,
+        subtitle: currentUser.email || `@${currentUser.username}`,
+        meta: currentUser.role,
+      },
+      items: accountMenuItems,
+    }) %>
+
+    <nav class="ws-nav-group" aria-label="Admin sections">
+      <div class="ws-nav-label-row">
+        <span>Administration</span>
+      </div>
+      <a
+        class="ws-nav-item <%= activeNav === 'overview' ? 'is-active' : '' %>"
+        href="/admin"
+        <% if (activeNav === 'overview') { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+            <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+            <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+            <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+          </svg>
+          <span class="ws-nav-item-text">Dashboard</span>
+        </span>
+      </a>
+      <a
+        class="ws-nav-item <%= activeNav === 'users' ? 'is-active' : '' %>"
+        href="/admin/users"
+        <% if (activeNav === 'users') { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6" cy="5.25" r="2.25" stroke="currentColor" stroke-width="1.35" />
+            <path d="M2.25 13c0-2 1.68-3.5 3.75-3.5S9.75 11 9.75 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M10.5 3.6a2 2 0 0 1 0 3.3M11.75 9.75c1.18.35 2 1.38 2 2.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          <span class="ws-nav-item-text">Users</span>
+        </span>
+      </a>
+      <a
+        class="ws-nav-item <%= activeNav === 'create' ? 'is-active' : '' %>"
+        href="/admin/users/create"
+        <% if (activeNav === 'create') { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6.25" cy="5.25" r="2.25" stroke="currentColor" stroke-width="1.35" />
+            <path d="M2.25 13c0-2 1.79-3.5 4-3.5 1.13 0 2.16.39 2.9 1.03" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M12 8.25v4.5M9.75 10.5h4.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          <span class="ws-nav-item-text">Create User</span>
+        </span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="ws-sidebar-footer">
+    <nav class="ws-nav-group" aria-label="Workspace shortcuts">
+      <div class="ws-nav-label-row">
+        <span>Workspace</span>
+      </div>
+      <a class="ws-nav-item" href="/files/recent">
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35" />
+            <path d="M8 5v3l2 1.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="ws-nav-item-text">Recent</span>
+        </span>
+      </a>
+      <a class="ws-nav-item" href="/files">
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 4.25A1.25 1.25 0 0 1 3.25 3h2.8a1.25 1.25 0 0 1 .88.37l.94.93h4.88A1.25 1.25 0 0 1 14 5.55v6.2A1.25 1.25 0 0 1 12.75 13h-9.5A1.25 1.25 0 0 1 2 11.75v-7.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+          </svg>
+          <span class="ws-nav-item-text">All Projects</span>
+        </span>
+      </a>
+      <a class="ws-nav-item" href="/files/trash">
+        <span class="ws-nav-item-main">
+          <svg class="ws-nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 4.5h10M6.25 2.75h3.5M4.5 4.5l.6 8.1a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="ws-nav-item-text">Trash</span>
+        </span>
+      </a>
+    </nav>
+  </div>
+</aside>

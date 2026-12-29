@@ -1,0 +1,46 @@
+<div
+  class="hf-fig-modal-backdrop demo-switcher-backdrop"
+  data-component="demo-switcher-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="demo-switcher-title"
+>
+  <div class="hf-fig-modal demo-switcher-modal">
+    <header class="hf-fig-modal-header demo-switcher-header">
+      <div class="demo-switcher-title-group">
+        <h2 id="demo-switcher-title" class="hf-fig-modal-title">Demo Workspace Documents</h2>
+        <span class="demo-switcher-subtitle">Saved locally in your browser's IndexedDB. Export a portable package to back up or share files.</span>
+      </div>
+      <button type="button" class="icon-btn" data-ds-close aria-label="Close demo documents dialog">
+        <svg class="icon"><use href="#ico-close" /></svg>
+      </button>
+    </header>
+
+    <div class="demo-switcher-toolbar">
+      <div class="demo-switcher-actions-left">
+        <button type="button" class="hf-fig-btn hf-fig-btn--primary" data-ds-new-doc>New Blank Document</button>
+        <input
+          type="file"
+          class="visually-hidden-input"
+          accept=".hf-frame.json,.json,application/json"
+          data-ds-import-input
+          aria-label="Import HF Frame package file"
+        />
+        <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-ds-import-pkg>Import .hf-frame.json…</button>
+      </div>
+      <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-ds-export-pkg>Export Current Package</button>
+    </div>
+
+    <div class="demo-switcher-feedback" data-ds-feedback role="status" aria-live="polite" hidden></div>
+
+    <div class="demo-switcher-body">
+      <div class="demo-switcher-list" data-ds-doc-list role="list"></div>
+    </div>
+
+    <footer class="hf-fig-modal-footer demo-switcher-footer">
+      <span class="demo-switcher-note">Browser storage is tied to this browser profile. Use Export Package to move designs across devices.</span>
+      <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-ds-close>Close</button>
+    </footer>
+  </div>
+</div>

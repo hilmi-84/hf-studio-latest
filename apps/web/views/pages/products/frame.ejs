@@ -1,0 +1,278 @@
+<%- include('../../layouts/head', { title }) %>
+
+<%
+  const safeProductMeta = (typeof activeProductMeta !== 'undefined' && activeProductMeta && activeProductMeta.id === 'frame')
+    ? activeProductMeta
+    : {
+        id: 'frame',
+        name: 'HF Frame',
+        workspaceUrl: '/files/frame/',
+        logoUrl: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png',
+        logoAlt: 'HF Frame',
+      };
+  const frameName = safeProductMeta.name || 'HF Frame';
+  const frameLogoUrl = safeProductMeta.logoUrl || '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png';
+  const frameLogoAlt = safeProductMeta.logoAlt || 'HF Frame';
+  const safeStudioProducts = (typeof studioProducts !== 'undefined' && Array.isArray(studioProducts)) ? studioProducts : [];
+  const safeProductCounts = (typeof productCounts !== 'undefined' && productCounts && typeof productCounts === 'object') ? productCounts : {};
+  const safeFolders = Array.isArray(folders) ? folders : [];
+  const safeProjects = Array.isArray(projects) ? projects : [];
+  const safeHierarchyFolders = typeof hierarchyFolders !== 'undefined' && Array.isArray(hierarchyFolders)
+    ? hierarchyFolders
+    : safeFolders;
+  const safeActiveFolder = typeof activeFolder !== 'undefined' ? activeFolder : null;
+  const safeFilters = (typeof filters !== 'undefined' && filters && typeof filters === 'object')
+    ? filters
+    : { search: '', sort: 'name-asc', order: '', displayMode: 'grid', savedDisplayMode: 'grid', product: 'frame' };
+  const basePath = safeProductMeta.workspaceUrl || '/files/frame/';
+
+  const rootFolders = safeFolders.filter((f) => !f.parentId);
+  const explorerFolderList = Array.isArray(explorerFolders) ? explorerFolders : rootFolders;
+  const hasAnyItem = explorerFolderList.length > 0 || safeProjects.length > 0;
+
+  const buildWorkspaceUrl = ({ layout = safeFilters.displayMode, sort = safeFilters.sort, q = safeFilters.search } = {}) => {
+    const params = new URLSearchParams();
+    if (layout === 'list' || layout === 'grid') {
+      params.set('layout', layout);
+    }
+    if (sort) {
+      params.set('sort', sort);
+    }
+    if (q) {
+      params.set('q', q);
+    }
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  const sortDropdownItems = [];
+  if (Array.isArray(sortOptions)) {
+    const currentSort = safeFilters.sort || 'name-asc';
+    const [activeField = 'name', activeDir = 'asc'] = currentSort.split('-');
+    const fieldItems = [
+      { key: 'name', label: 'Alphabetical', target: activeField === 'name' ? currentSort : 'name-asc' },
+      { key: 'created', label: 'Date created', target: activeField === 'created' ? currentSort : 'created-desc' },
+      { key: 'updated', label: 'Last modified', target: activeField === 'updated' ? currentSort : 'updated-desc' },
+    ];
+    const orderItems = activeField === 'name'
+      ? [
+          { label: 'A-Z', target: 'name-asc', active: activeDir === 'asc' },
+          { label: 'Z-A', target: 'name-desc', active: activeDir === 'desc' },
+        ]
+      : [
+          { label: 'Newest first', target: `${activeField}-desc`, active: activeDir === 'desc' },
+          { label: 'Older first', target: `${activeField}-asc`, active: activeDir === 'asc' },
+        ];
+
+    sortDropdownItems.push({ type: 'heading', label: 'Sort by' });
+    for (const field of fieldItems) {
+      sortDropdownItems.push({
+        label: field.label,
+        value: field.target,
+        href: buildWorkspaceUrl({ sort: field.target }),
+        active: activeField === field.key,
+        showCheck: true,
+        checkPosition: 'left',
+        itemClass: 'sort-item--field',
+      });
+    }
+    sortDropdownItems.push({ type: 'separator' });
+    sortDropdownItems.push({ type: 'heading', label: 'Order' });
+    for (const ord of orderItems) {
+      sortDropdownItems.push({
+        label: ord.label,
+        value: ord.target,
+        href: buildWorkspaceUrl({ sort: ord.target }),
+        active: ord.active,
+        showCheck: true,
+        checkPosition: 'left',
+        itemClass: 'sort-item--order',
+      });
+    }
+  }
+
+  const returnToParams = new URLSearchParams();
+  if (safeFilters.displayMode === 'list') {
+    returnToParams.set('layout', 'list');
+  }
+  const returnToQs = returnToParams.toString();
+  const returnToUrl = returnToQs ? `${basePath}?${returnToQs}` : basePath;
+
+  const emptyTitle = safeFilters.search
+    ? 'No matching files'
+    : 'No HF Frame projects yet';
+  const emptyCopy = 'Create a new HF Frame canvas project or folder to start organizing your designs in HF Studio.';
+  const showEmptyCreateButton = !safeFilters.search;
+%>
+
+<div class="workspace-shell">
+  <%- include('../../partials/workspace-sidebar', {
+    activeView: 'all',
+    activeFolder: safeActiveFolder,
+    folders: safeFolders,
+    trashedCount,
+    studioBrand,
+    studioProducts: safeStudioProducts,
+    productCounts: safeProductCounts,
+    activeProductId: 'frame',
+  }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <nav class="ws-breadcrumbs" aria-label="Product breadcrumb">
+          <a href="/files" data-drop-root-target="1">All Projects</a>
+          <span>/</span>
+          <span><%= frameName %></span>
+        </nav>
+        <div class="ws-product-header-row">
+          <img
+            class="ws-product-header-mark"
+            src="<%= frameLogoUrl %>"
+            alt="<%= frameLogoAlt %>"
+            width="24"
+            height="24"
+          />
+          <h1 class="ws-page-title"><%= heading %></h1>
+        </div>
+        <p class="ws-page-subtitle"><%= subtitle %></p>
+      </div>
+
+      <div class="ws-header-actions">
+        <%- include('../../partials/workspace-create-menu', {
+          csrfToken,
+          activeFolder: safeActiveFolder,
+          safeStudioProducts,
+        }) %>
+      </div>
+    </header>
+
+    <div class="ws-toolbar">
+      <div class="ws-toolbar-left">
+        <span class="ws-selection-count" data-ws-selection-count hidden aria-live="polite"></span>
+        <% if (safeFilters.search) { %>
+          <div class="ws-active-filter">
+            <span>Filtered by &ldquo;<%= safeFilters.search %>&rdquo;</span>
+            <a class="ws-action-chip" href="<%= buildWorkspaceUrl({ q: '' }) %>">Clear</a>
+          </div>
+        <% } else { %>
+          <span class="ws-toolbar-hint" data-ws-toolbar-hint>
+            Click to select · Double-click to open · Drag to folder
+          </span>
+        <% } %>
+      </div>
+
+      <div class="ws-controls-group">
+        <% if (activeSortMeta) { %>
+          <%- include('../../components/dropdown', {
+            id: 'workspace-sort',
+            wrapperClass: 'ws-sort-dropdown',
+            triggerClass: 'ws-sort-trigger',
+            triggerLabel: activeSortMeta.triggerLabel,
+            triggerAriaLabel: 'Sort projects',
+            menuClass: 'dropdown-menu--sort',
+            align: 'right',
+            inlineChevron: true,
+            items: sortDropdownItems,
+          }) %>
+        <% } %>
+
+        <div class="ws-layout-switch" role="group" aria-label="Display layout">
+          <a
+            class="ws-layout-btn <%= safeFilters.displayMode === 'grid' ? 'is-active' : '' %>"
+            href="<%= buildWorkspaceUrl({ layout: 'grid' }) %>"
+            data-ws-layout-option="grid"
+            aria-current="<%= safeFilters.displayMode === 'grid' ? 'page' : 'false' %>"
+          >
+            <svg class="ws-layout-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <span>Grid</span>
+          </a>
+          <a
+            class="ws-layout-btn <%= safeFilters.displayMode === 'list' ? 'is-active' : '' %>"
+            href="<%= buildWorkspaceUrl({ layout: 'list' }) %>"
+            data-ws-layout-option="list"
+            aria-current="<%= safeFilters.displayMode === 'list' ? 'page' : 'false' %>"
+          >
+            <svg class="ws-layout-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+            </svg>
+            <span>List</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="ws-content"
+      data-ws-view="all"
+      data-ws-product="frame"
+      data-ws-product-route="1"
+      data-ws-coming-soon="0"
+      data-ws-coming-soon-route="0"
+      data-ws-multiselect="1"
+      data-ws-active-folder-id="<%= safeActiveFolder ? safeActiveFolder.id : '' %>"
+      data-ws-display-mode="<%= safeFilters.displayMode %>"
+      data-ws-saved-layout="<%= safeFilters.savedDisplayMode || '' %>"
+    >
+      <div class="site-alert site-alert--success ws-feedback-banner" data-ws-feedback role="status" aria-live="polite" hidden></div>
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert" aria-live="assertive" data-ws-ssr-error>
+          <div class="site-alert-body">
+            <span class="site-alert-message"><%= error %></span>
+            <div class="site-alert-actions">
+              <% if (typeof errorRetryUrl === 'string' && errorRetryUrl) { %>
+                <a class="site-alert-action" href="<%= errorRetryUrl %>">Try Again</a>
+              <% } %>
+              <a class="site-alert-action" href="/files">Back to All Projects</a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+      <% if (notice === 'folder-trashed') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and its contents moved to Trash.</div>
+      <% } else if (notice === 'folder-restored') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and its contents restored.</div>
+      <% } else if (notice === 'folder-deleted-permanently') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and all its contents permanently deleted.</div>
+      <% } else if (notice === 'folder-deleted') { %>
+        <div class="site-alert site-alert--success" role="status">Folder deleted.</div>
+      <% } else if (notice === 'trash-emptied') { %>
+        <div class="site-alert site-alert--success" role="status">Trash emptied.</div>
+      <% } %>
+
+      <%- include('../../partials/workspace-explorer', {
+        explorerFolderList,
+        projects: safeProjects,
+        returnToUrl,
+        displayMode: safeFilters.displayMode,
+        isTrashView: false,
+        hasAnyItem,
+        emptyTitle,
+        emptyCopy,
+        showEmptyCreateButton,
+      }) %>
+    </div>
+  </main>
+</div>
+
+<%- include('../../partials/workspace-modals', {
+  csrfToken,
+  returnToUrl,
+  activeFolder: safeActiveFolder,
+  folders: safeFolders,
+  hierarchyFolders: safeHierarchyFolders,
+  safeStudioProducts,
+}) %>
+
+<%- include('../../partials/workspace-context-menus', {
+  csrfToken,
+  returnToUrl,
+}) %>
+
+<script type="module" src="/static/js/pages/files.js"></script>
+<%- include('../../layouts/foot') %>

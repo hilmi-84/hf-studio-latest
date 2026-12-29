@@ -1,0 +1,102 @@
+<div
+  class="hf-fig-modal-backdrop font-manager-backdrop"
+  data-component="font-manager-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="font-manager-title"
+>
+  <div class="hf-fig-modal font-manager-modal">
+    <header class="hf-fig-modal-header font-manager-header">
+      <div class="font-manager-title-group">
+        <h2 id="font-manager-title" class="hf-fig-modal-title">Document Fonts</h2>
+        <span class="font-manager-subtitle">Built-in, extracted from websites, and manually imported font files.</span>
+      </div>
+      <button type="button" class="icon-btn" data-fm-close aria-label="Close font manager">
+        <svg class="icon"><use href="#ico-close" /></svg>
+      </button>
+    </header>
+
+    <div class="font-manager-body">
+      <section class="font-manager-upload-card" aria-label="Import custom font files">
+        <div class="font-manager-upload-row">
+          <div class="font-manager-field">
+            <label class="font-manager-label" for="fm-family-input">Family Name (optional)</label>
+            <input
+              id="fm-family-input"
+              type="text"
+              class="hf-fig-input font-manager-input"
+              data-fm-family-input
+              placeholder="Auto-detected from filename"
+              maxlength="80"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="font-manager-field font-manager-field--compact">
+            <label class="font-manager-label" for="fm-weight-select">Weight</label>
+            <select id="fm-weight-select" class="dark-select" data-fm-weight-select aria-label="Font weight">
+              <option value="400">400 Regular</option>
+              <option value="100">100 Thin</option>
+              <option value="200">200 Extra Light</option>
+              <option value="300">300 Light</option>
+              <option value="500">500 Medium</option>
+              <option value="600">600 Semi Bold</option>
+              <option value="700">700 Bold</option>
+              <option value="800">800 Extra Bold</option>
+              <option value="900">900 Black</option>
+              <option value="100 900">100–900 Variable</option>
+            </select>
+          </div>
+
+          <div class="font-manager-field font-manager-field--compact">
+            <label class="font-manager-label" for="fm-style-select">Style</label>
+            <select id="fm-style-select" class="dark-select" data-fm-style-select aria-label="Font style">
+              <option value="normal">Normal</option>
+              <option value="italic">Italic</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="font-manager-upload-actions">
+          <input
+            type="file"
+            class="visually-hidden-input"
+            multiple
+            accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"
+            data-fm-file-input
+            aria-label="Choose font files to import"
+          />
+          <button type="button" class="hf-fig-btn hf-fig-btn--primary" data-fm-pick-files>
+            Import Font Files…
+          </button>
+          <span class="font-manager-formats">Supported: WOFF2, WOFF, TTF, OTF (max 2 MB per file).</span>
+        </div>
+
+        <div class="font-manager-feedback" data-fm-feedback role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="font-manager-section" aria-label="Custom fonts in this document">
+        <div class="font-manager-section-head">
+          <h3 class="font-manager-section-title">Custom Fonts</h3>
+          <span class="font-manager-count" data-fm-custom-count>0</span>
+        </div>
+        <div class="font-manager-list" data-fm-custom-list role="list"></div>
+      </section>
+
+      <section class="font-manager-section" aria-label="Built-in and generic font families">
+        <div class="font-manager-section-head">
+          <h3 class="font-manager-section-title">Built-in &amp; Generic Families</h3>
+          <span class="font-manager-count" data-fm-builtin-count>0</span>
+        </div>
+        <div class="font-manager-list font-manager-list--builtin" data-fm-builtin-list role="list"></div>
+      </section>
+    </div>
+
+    <footer class="hf-fig-modal-footer font-manager-footer">
+      <span class="font-manager-note">Fonts are stored locally with this document and loaded via same-origin requests.</span>
+      <button type="button" class="hf-fig-btn hf-fig-btn--secondary" data-fm-close>Done</button>
+    </footer>
+  </div>
+</div>

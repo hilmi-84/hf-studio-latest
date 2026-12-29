@@ -1,0 +1,537 @@
+<%- include('../layouts/head', { title }) %>
+
+<%
+  const isTrashView = view === 'trash';
+  const safeProductId = typeof activeProductId === 'string' ? activeProductId : '';
+  const safeProductMeta = typeof activeProductMeta !== 'undefined' ? activeProductMeta : null;
+  const safeIsProductRoute = Boolean(typeof isProductRoute !== 'undefined' && isProductRoute);
+  const safeIsComingSoon = Boolean(typeof isComingSoonProduct !== 'undefined' && isComingSoonProduct);
+  const safeIsComingSoonRoute = Boolean(
+    typeof isComingSoonRoute !== 'undefined' ? isComingSoonRoute : (safeIsProductRoute && safeIsComingSoon),
+  );
+  const safeStudioProducts = (typeof studioProducts !== 'undefined' && Array.isArray(studioProducts)) ? studioProducts : [];
+  const safeProductCounts = (typeof productCounts !== 'undefined' && productCounts && typeof productCounts === 'object') ? productCounts : {};
+  const showProductFilter = view === 'all' && !activeFolder && !safeIsProductRoute && safeStudioProducts.length > 0;
+  const supportsSort = (view === 'all' || view === 'folder') && !safeIsComingSoonRoute;
+  const supportsMultiSelect = !safeIsComingSoonRoute;
+  const basePath = view === 'recent'
+    ? '/files/recent'
+    : isTrashView
+      ? (activeFolder ? `/files/trash/folder/${String(activeFolder.id || '').replace(/^fld_/, '')}` : '/files/trash')
+      : activeFolder
+        ? (activeFolder.canonicalUrl || activeFolder.url || `/files/folder/${String(activeFolder.id || '').replace(/^fld_/, '')}`)
+        : (safeIsProductRoute && safeProductMeta ? safeProductMeta.workspaceUrl : '/files');
+
+  const visibleTrashFolders = isTrashView && Array.isArray(trashFolders) ? trashFolders : [];
+  const childFolders = supportsSort
+    ? folders.filter((f) => (activeFolder ? f.parentId === activeFolder.id : !f.parentId))
+    : [];
+  const explorerFolderList = safeIsComingSoonRoute
+    ? []
+    : Array.isArray(explorerFolders)
+      ? explorerFolders
+      : (isTrashView ? visibleTrashFolders : childFolders);
+  const hasAnyItem = !safeIsComingSoonRoute && (explorerFolderList.length > 0 || projects.length > 0);
+
+  const buildWorkspaceUrl = ({ layout = filters.displayMode, sort = filters.sort, q = filters.search, product = safeProductId } = {}) => {
+    const params = new URLSearchParams();
+    if (!safeIsProductRoute && view === 'all' && !activeFolder && product) {
+      params.set('product', product);
+    }
+    if (layout === 'list' || layout === 'grid') {
+      params.set('layout', layout);
+    }
+    if (supportsSort && sort) {
+      params.set('sort', sort);
+    }
+    if (q) {
+      params.set('q', q);
+    }
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  const sortDropdownItems = [];
+  if (supportsSort && Array.isArray(sortOptions)) {
+    const currentSort = filters.sort || 'name-asc';
+    const [activeField = 'name', activeDir = 'asc'] = currentSort.split('-');
+    const fieldItems = [
+      { key: 'name', label: 'Alphabetical', target: activeField === 'name' ? currentSort : 'name-asc' },
+      { key: 'created', label: 'Date created', target: activeField === 'created' ? currentSort : 'created-desc' },
+      { key: 'updated', label: 'Last modified', target: activeField === 'updated' ? currentSort : 'updated-desc' },
+    ];
+    const orderItems = activeField === 'name'
+      ? [
+          { label: 'A-Z', target: 'name-asc', active: activeDir === 'asc' },
+          { label: 'Z-A', target: 'name-desc', active: activeDir === 'desc' },
+        ]
+      : [
+          { label: 'Newest first', target: `${activeField}-desc`, active: activeDir === 'desc' },
+          { label: 'Older first', target: `${activeField}-asc`, active: activeDir === 'asc' },
+        ];
+
+    sortDropdownItems.push({ type: 'heading', label: 'Sort by' });
+    for (const field of fieldItems) {
+      sortDropdownItems.push({
+        label: field.label,
+        value: field.target,
+        href: buildWorkspaceUrl({ sort: field.target }),
+        active: activeField === field.key,
+        showCheck: true,
+        checkPosition: 'left',
+        itemClass: 'sort-item--field',
+      });
+    }
+    sortDropdownItems.push({ type: 'separator' });
+    sortDropdownItems.push({ type: 'heading', label: 'Order' });
+    for (const ord of orderItems) {
+      sortDropdownItems.push({
+        label: ord.label,
+        value: ord.target,
+        href: buildWorkspaceUrl({ sort: ord.target }),
+        active: ord.active,
+        showCheck: true,
+        checkPosition: 'left',
+        itemClass: 'sort-item--order',
+      });
+    }
+  }
+
+  const filterProductOrder = ['frame', 'cut', 'deck', 'sketch', 'doc'];
+  const filterProductMap = new Map(
+    (Array.isArray(safeStudioProducts) ? safeStudioProducts : []).map((p) => [p.id, p]),
+  );
+  const fallbackFilterProducts = {
+    frame: { id: 'frame', name: 'HF Frame', isAvailable: true, logoUrl: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png', logoAlt: 'HF Frame' },
+    cut: { id: 'cut', name: 'HF Cut', isAvailable: false, logoUrl: null, logoAlt: 'HF Cut' },
+    deck: { id: 'deck', name: 'HF Deck', isAvailable: false, logoUrl: null, logoAlt: 'HF Deck' },
+    sketch: { id: 'sketch', name: 'HF Sketch', isAvailable: false, logoUrl: null, logoAlt: 'HF Sketch' },
+    doc: { id: 'doc', name: 'HF Doc', isAvailable: false, logoUrl: null, logoAlt: 'HF Doc' },
+  };
+  const orderedFilterProducts = filterProductOrder
+    .map((pid) => filterProductMap.get(pid) || fallbackFilterProducts[pid])
+    .filter(Boolean);
+  const productFilterOptions = [
+    {
+      id: '',
+      key: 'all',
+      name: 'All Projects',
+      isAvailable: true,
+      logoUrl: null,
+    },
+    ...orderedFilterProducts.map((prod) => ({
+      id: prod.id,
+      key: prod.id,
+      name: prod.name,
+      isAvailable: Boolean(prod.isAvailable),
+      logoUrl: prod.logoUrl || null,
+    })),
+  ];
+  const activeProductFilterOption = productFilterOptions.find((opt) => opt.id === safeProductId) || productFilterOptions[0];
+
+  const returnToParams = new URLSearchParams();
+  if (!safeIsProductRoute && view === 'all' && !activeFolder && safeProductId) {
+    returnToParams.set('product', safeProductId);
+  }
+  if (filters.displayMode === 'list') {
+    returnToParams.set('layout', 'list');
+  }
+  const returnToQs = returnToParams.toString();
+  const returnToUrl = returnToQs ? `${basePath}?${returnToQs}` : basePath;
+  const totalTrashItems = visibleTrashFolders.length + projects.length;
+  const emptyTrashCountLabel = typeof trashedCount === 'number' && trashedCount > 0 ? trashedCount : totalTrashItems;
+
+  const emptyTitle = filters.search
+    ? 'No matching files'
+    : isTrashView && activeFolder
+      ? 'This trashed folder is empty'
+      : isTrashView
+        ? 'Trash is empty'
+        : activeFolder
+          ? 'This folder is empty'
+          : view === 'recent'
+            ? 'No recent projects yet'
+            : safeProductMeta && !safeProductMeta.isAvailable
+              ? `No ${safeProductMeta.name} projects yet`
+              : safeProductId === 'frame'
+                ? 'No HF Frame projects yet'
+                : 'No projects yet';
+  const emptyCopy = isTrashView
+    ? 'Folders and projects you move to Trash stay here until you restore or permanently delete them.'
+    : safeProductMeta && !safeProductMeta.isAvailable
+      ? `${safeProductMeta.name} is coming soon. Project creation is not available yet, and any existing ${safeProductMeta.name} records matching this filter will appear here.`
+      : 'Create a new HF Frame canvas project or folder to start organizing your designs in HF Studio.';
+  const showEmptyCreateButton = !isTrashView && !filters.search && !safeIsComingSoon;
+%>
+
+<div class="workspace-shell">
+  <%- include('../partials/workspace-sidebar', { activeView: view, activeFolder, folders, trashedCount, studioBrand, studioProducts: safeStudioProducts, productCounts: safeProductCounts, activeProductId: safeProductId }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <% if (breadcrumbs && breadcrumbs.length > 0) { %>
+          <nav class="ws-breadcrumbs" aria-label="Folder breadcrumbs">
+            <a href="<%= isTrashView ? '/files/trash' : '/files' %>"<% if (!isTrashView) { %> data-drop-root-target="1"<% } %>><%= isTrashView ? 'Trash' : 'All Projects' %></a>
+            <% for (const crumb of breadcrumbs) { %>
+              <span>/</span>
+              <% if (activeFolder && crumb.id === activeFolder.id) { %>
+                <span><%= crumb.name %></span>
+              <% } else { %>
+                <a
+                  href="<%= isTrashView ? `/files/trash/folder/${String(crumb.id || '').replace(/^fld_/, '')}` : (crumb.url || `/files/folder/${String(crumb.id || '').replace(/^fld_/, '')}`) %>"
+                  <% if (!isTrashView) { %>data-drop-folder-target="1" data-folder-id="<%= crumb.id %>" data-folder-name="<%= crumb.name %>"<% } %>
+                ><%= crumb.name %></a>
+              <% } %>
+            <% } %>
+          </nav>
+        <% } else if (safeIsProductRoute && safeProductMeta) { %>
+          <nav class="ws-breadcrumbs" aria-label="Product breadcrumb">
+            <a href="/files" data-drop-root-target="1">All Projects</a>
+            <span>/</span>
+            <span><%= safeProductMeta.name %></span>
+          </nav>
+        <% } %>
+        <div class="ws-product-header-row">
+          <% if (safeProductMeta && safeProductMeta.logoUrl) { %>
+            <img
+              class="ws-product-header-mark"
+              src="<%= safeProductMeta.logoUrl %>"
+              alt="<%= safeProductMeta.logoAlt %>"
+              width="24"
+              height="24"
+            />
+          <% } %>
+          <h1 class="ws-page-title"><%= heading %></h1>
+          <% if (safeIsComingSoon) { %>
+            <span class="ws-status-tag ws-status-tag--soon">Coming soon</span>
+          <% } %>
+        </div>
+        <p class="ws-page-subtitle"><%= subtitle %></p>
+      </div>
+
+      <div class="ws-header-actions">
+        <% if (isTrashView && activeFolder) { %>
+          <form class="ws-inline-form" method="POST" action="/files/folder/<%= activeFolder.id %>/restore">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+            <button type="submit" class="site-btn site-btn--secondary site-btn--sm">Restore Folder</button>
+          </form>
+          <button
+            type="button"
+            class="site-btn site-btn--danger site-btn--sm"
+            data-open-modal="confirm-danger"
+            data-danger-action="/files/folder/<%= activeFolder.id %>/delete"
+            data-danger-title="Delete Folder Permanently?"
+            data-danger-copy="Delete this folder and all its contents permanently? This action cannot be undone."
+            data-danger-label="Delete Forever"
+          >Delete Forever</button>
+        <% } else if (isTrashView && totalTrashItems > 0) { %>
+          <button
+            type="button"
+            class="site-btn site-btn--danger site-btn--sm"
+            data-open-modal="confirm-danger"
+            data-danger-action="/files/trash/empty"
+            data-danger-title="Empty Trash?"
+            data-danger-copy="All <%= emptyTrashCountLabel %> trashed item(s) — including nested folders and projects — will be permanently removed and cannot be recovered."
+            data-danger-label="Empty Trash"
+          >Empty Trash</button>
+        <% } %>
+
+        <% if (!isTrashView && !safeIsComingSoonRoute) { %>
+          <%- include('../partials/workspace-create-menu', {
+            csrfToken,
+            activeFolder,
+            safeStudioProducts,
+          }) %>
+        <% } else if (safeIsComingSoonRoute) { %>
+          <a class="site-btn site-btn--secondary" href="/files/frame/">Open HF Frame</a>
+        <% } %>
+      </div>
+    </header>
+
+    <% if (!safeIsComingSoonRoute) { %>
+    <div class="ws-toolbar">
+      <div class="ws-toolbar-left">
+        <span class="ws-selection-count" data-ws-selection-count hidden aria-live="polite"></span>
+        <% if (filters.search) { %>
+          <div class="ws-active-filter">
+            <span>Filtered by &ldquo;<%= filters.search %>&rdquo;</span>
+            <a class="ws-action-chip" href="<%= buildWorkspaceUrl({ q: '' }) %>">Clear</a>
+          </div>
+        <% } else { %>
+          <span class="ws-toolbar-hint" data-ws-toolbar-hint>
+            <% if (view === 'recent') { %>
+              Click to open · Ctrl/Cmd+click to select · Drag to folder
+            <% } else if (isTrashView) { %>
+              Click to select · Double-click folder to open · Right-click for actions
+            <% } else { %>
+              Click to select · Double-click to open · Drag to folder
+            <% } %>
+          </span>
+        <% } %>
+      </div>
+
+      <div class="ws-controls-group">
+        <% if (showProductFilter) { %>
+          <div
+            class="menu-anchor ws-product-filter-dropdown"
+            data-component="dropdown"
+            data-dropdown-id="workspace-product-filter"
+            data-dropdown-align="left"
+          >
+            <button
+              type="button"
+              class="ws-product-filter-trigger"
+              data-menu-trigger="workspace-product-filter"
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-controls="dropdown-menu-workspace-product-filter"
+              aria-label="Filter projects by product: <%= activeProductFilterOption.name %>"
+            >
+              <span class="ws-product-filter-trigger-main">
+                <% if (activeProductFilterOption.logoUrl) { %>
+                  <img
+                    class="ws-product-filter-emblem"
+                    src="<%= activeProductFilterOption.logoUrl %>"
+                    alt=""
+                    width="15"
+                    height="15"
+                    aria-hidden="true"
+                  />
+                <% } else if (activeProductFilterOption.key === 'cut') { %>
+                  <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M5 3v10M11 3v10M2 6.5h3M11 6.5h3M2 9.5h3M11 9.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  </svg>
+                <% } else if (activeProductFilterOption.key === 'deck') { %>
+                  <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                    <path d="M8 11.25V14M5.25 14h5.5M5.25 6.25h5.5M5.25 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                <% } else if (activeProductFilterOption.key === 'sketch') { %>
+                  <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M10.75 2.75l2.5 2.5L6.5 12l-3.5.75L3.75 9.25l7-6.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                    <path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                  </svg>
+                <% } else if (activeProductFilterOption.key === 'doc') { %>
+                  <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 2.25h5.5L12.75 5.5v8.25A1 1 0 0 1 11.75 14.75H4a1 1 0 0 1-1-1V3.25a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                    <path d="M9.25 2.25v3.5h3.5M5.5 8.5h5M5.5 11h3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                <% } else { %>
+                  <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                    <rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                  </svg>
+                <% } %>
+                <span class="ws-product-filter-trigger-label"><%= activeProductFilterOption.name %></span>
+              </span>
+              <svg class="dropdown-chevron-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div
+              id="dropdown-menu-workspace-product-filter"
+              class="dropdown-menu dropdown-menu--product-filter"
+              data-dropdown-menu="workspace-product-filter"
+              role="menu"
+              aria-label="Filter projects by product"
+              hidden
+            >
+              <div class="menu-group-heading" role="presentation">Product</div>
+              <% for (const opt of productFilterOptions) { %>
+                <% const isOptActive = safeProductId === opt.id; %>
+                <a
+                  class="menu-item ws-product-filter-item <%= isOptActive ? 'is-active' : '' %> <%= !opt.isAvailable ? 'is-soon' : '' %>"
+                  role="menuitem"
+                  href="<%= buildWorkspaceUrl({ product: opt.id }) %>"
+                  data-product-filter="<%= opt.key %>"
+                  <% if (isOptActive) { %>aria-current="true"<% } %>
+                >
+                  <svg class="menu-item-check menu-item-check--left" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.2 8.2L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span class="ws-product-filter-item-main">
+                    <% if (opt.logoUrl) { %>
+                      <img
+                        class="ws-product-filter-emblem"
+                        src="<%= opt.logoUrl %>"
+                        alt=""
+                        width="16"
+                        height="16"
+                        aria-hidden="true"
+                      />
+                    <% } else if (opt.key === 'cut') { %>
+                      <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="3" width="12" height="10" rx="1.6" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M5 3v10M11 3v10M2 6.5h3M11 6.5h3M2 9.5h3M11 9.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                      </svg>
+                    <% } else if (opt.key === 'deck') { %>
+                      <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+                        <path d="M8 11.25V14M5.25 14h5.5M5.25 6.25h5.5M5.25 8.5h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      </svg>
+                    <% } else if (opt.key === 'sketch') { %>
+                      <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10.75 2.75l2.5 2.5L6.5 12l-3.5.75L3.75 9.25l7-6.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                        <path d="M9.5 4l2.5 2.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                      </svg>
+                    <% } else if (opt.key === 'doc') { %>
+                      <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4 2.25h5.5L12.75 5.5v8.25A1 1 0 0 1 11.75 14.75H4a1 1 0 0 1-1-1V3.25a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                        <path d="M9.25 2.25v3.5h3.5M5.5 8.5h5M5.5 11h3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    <% } else { %>
+                      <svg class="ws-product-filter-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                        <rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.35" />
+                      </svg>
+                    <% } %>
+                    <span class="ws-product-filter-item-label"><%= opt.name %></span>
+                  </span>
+                  <% if (!opt.isAvailable) { %>
+                    <span class="ws-product-filter-item-soon"><span class="sr-only"> — </span>Coming Soon</span>
+                  <% } %>
+                </a>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (supportsSort && activeSortMeta) { %>
+          <%- include('../components/dropdown', {
+            id: 'workspace-sort',
+            wrapperClass: 'ws-sort-dropdown',
+            triggerClass: 'ws-sort-trigger',
+            triggerLabel: activeSortMeta.triggerLabel,
+            triggerAriaLabel: 'Sort projects',
+            menuClass: 'dropdown-menu--sort',
+            align: 'right',
+            inlineChevron: true,
+            items: sortDropdownItems,
+          }) %>
+        <% } %>
+
+        <div class="ws-layout-switch" role="group" aria-label="Display layout">
+          <a
+            class="ws-layout-btn <%= filters.displayMode === 'grid' ? 'is-active' : '' %>"
+            href="<%= buildWorkspaceUrl({ layout: 'grid' }) %>"
+            data-ws-layout-option="grid"
+            aria-current="<%= filters.displayMode === 'grid' ? 'page' : 'false' %>"
+          >
+            <svg class="ws-layout-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+              <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.35" />
+            </svg>
+            <span>Grid</span>
+          </a>
+          <a
+            class="ws-layout-btn <%= filters.displayMode === 'list' ? 'is-active' : '' %>"
+            href="<%= buildWorkspaceUrl({ layout: 'list' }) %>"
+            data-ws-layout-option="list"
+            aria-current="<%= filters.displayMode === 'list' ? 'page' : 'false' %>"
+          >
+            <svg class="ws-layout-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+            </svg>
+            <span>List</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <div
+      class="ws-content"
+      data-ws-view="<%= view %>"
+      data-ws-product="<%= safeProductId %>"
+      data-ws-product-route="<%= safeIsProductRoute ? '1' : '0' %>"
+      data-ws-coming-soon="<%= safeIsComingSoon ? '1' : '0' %>"
+      data-ws-coming-soon-route="<%= safeIsComingSoonRoute ? '1' : '0' %>"
+      data-ws-multiselect="<%= supportsMultiSelect ? '1' : '0' %>"
+      data-ws-active-folder-id="<%= activeFolder ? activeFolder.id : '' %>"
+      data-ws-display-mode="<%= filters.displayMode %>"
+      data-ws-saved-layout="<%= filters.savedDisplayMode || '' %>"
+    >
+      <div class="site-alert site-alert--success ws-feedback-banner" data-ws-feedback role="status" aria-live="polite" hidden></div>
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert" aria-live="assertive" data-ws-ssr-error>
+          <div class="site-alert-body">
+            <span class="site-alert-message"><%= error %></span>
+            <div class="site-alert-actions">
+              <% if (typeof errorRetryUrl === 'string' && errorRetryUrl) { %>
+                <a class="site-alert-action" href="<%= errorRetryUrl %>">Try Again</a>
+              <% } %>
+              <% if (view !== 'all' || activeFolder || safeProductId) { %>
+                <a class="site-alert-action" href="/files">Back to All Projects</a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% } %>
+      <% if (notice === 'folder-trashed') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and its contents moved to Trash.</div>
+      <% } else if (notice === 'folder-restored') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and its contents restored.</div>
+      <% } else if (notice === 'folder-deleted-permanently') { %>
+        <div class="site-alert site-alert--success" role="status">Folder and all its contents permanently deleted.</div>
+      <% } else if (notice === 'folder-deleted') { %>
+        <div class="site-alert site-alert--success" role="status">Folder deleted.</div>
+      <% } else if (notice === 'trash-emptied') { %>
+        <div class="site-alert site-alert--success" role="status">Trash emptied.</div>
+      <% } %>
+
+      <% if (safeIsComingSoonRoute && safeProductMeta) { %>
+        <section class="ws-coming-soon-panel" data-ws-coming-soon-panel aria-labelledby="ws-coming-soon-title">
+          <div class="ws-coming-soon-meta">
+            <span class="ws-status-tag ws-status-tag--soon">Coming soon</span>
+            <span class="ws-coming-soon-category"><%= safeProductMeta.category %></span>
+          </div>
+          <h2 id="ws-coming-soon-title" class="ws-coming-soon-title"><%= safeProductMeta.name %> is not available yet</h2>
+          <p class="ws-coming-soon-copy"><%= safeProductMeta.description %> Project creation and editing for <%= safeProductMeta.name %> are planned for a future HF Studio release.</p>
+          <div class="ws-coming-soon-actions">
+            <a class="site-btn site-btn--primary" href="/files/frame/">Open HF Frame Workspace</a>
+            <a class="site-btn site-btn--secondary" href="/files">Back to All Projects</a>
+          </div>
+        </section>
+      <% } else { %>
+        <%- include('../partials/workspace-explorer', {
+          explorerFolderList,
+          projects,
+          returnToUrl,
+          displayMode: filters.displayMode,
+          isTrashView,
+          hasAnyItem,
+          emptyTitle,
+          emptyCopy,
+          showEmptyCreateButton,
+        }) %>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/workspace-modals', {
+  csrfToken,
+  returnToUrl,
+  activeFolder,
+  folders,
+  hierarchyFolders: typeof hierarchyFolders !== 'undefined' ? hierarchyFolders : folders,
+  safeStudioProducts,
+}) %>
+
+<%- include('../partials/workspace-context-menus', {
+  csrfToken,
+  returnToUrl,
+}) %>
+
+<script type="module" src="/static/js/pages/files.js"></script>
+<%- include('../layouts/foot') %>

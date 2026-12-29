@@ -1,0 +1,66 @@
+<%
+  const colorVal = typeof value !== 'undefined' ? value : '#0D99FF';
+  const hexDisplay = colorVal.replace('#', '');
+  const isReadonly = typeof readonly !== 'undefined' && readonly;
+  const swatchKey = typeof swatchName !== 'undefined' ? swatchName : '';
+  const pickerAttr = typeof pickerAction !== 'undefined' ? pickerAction : '';
+  const hexField = typeof hexFieldAttr !== 'undefined' ? hexFieldAttr : '';
+  const propField = typeof hexPropField !== 'undefined' ? hexPropField : '';
+  const propInput = typeof hexPropInput !== 'undefined' ? hexPropInput : '';
+  const showOpacity = typeof opacityValue !== 'undefined';
+  const presetColors = typeof presets !== 'undefined' ? presets : [];
+  const extraClass = typeof className !== 'undefined' ? className : '';
+%>
+<div class="hf-fig-color-control <%= extraClass %>" data-component="color-control" <% if (swatchKey) { %>data-color-key="<%= swatchKey %>"<% } %>>
+  <div class="color-control-row">
+    <div class="prop-field flex-1">
+      <div class="color-swatch-box" <% if (swatchKey) { %>data-prop-swatch="<%= swatchKey %>"<% } %>>
+        <% if (!isReadonly) { %>
+          <input
+            type="color"
+            class="color-native-input"
+            value="<%= colorVal %>"
+            <% if (pickerAttr) { %>data-action="<%= pickerAttr %>"<% } %>
+            <% if (propInput) { %>data-prop-input="<%= propInput %>"<% } %>
+            aria-label="<%= ariaLabel %>"
+          />
+        <% } %>
+      </div>
+      <% if (isReadonly) { %>
+        <span class="prop-value" <% if (propField) { %>data-prop-field="<%= propField %>"<% } %>><%= hexDisplay %></span>
+      <% } else { %>
+        <input
+          type="text"
+          class="color-hex-input"
+          maxlength="7"
+          value="<%= hexDisplay %>"
+          placeholder="Mixed"
+          <% if (hexField) { %>data-field="<%= hexField %>"<% } %>
+          <% if (propField) { %>data-prop-field="<%= propField %>"<% } %>
+          aria-label="<%= ariaLabel %> hex"
+          autocomplete="off"
+        />
+      <% } %>
+    </div>
+
+    <% if (showOpacity) { %>
+      <div class="prop-field w-compact">
+        <span class="prop-value" data-prop-field="opacity"><%= opacityValue %></span>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (presetColors.length > 0) { %>
+    <div class="color-swatch-preset-row">
+      <% for (const preset of presetColors) { %>
+        <button
+          type="button"
+          class="color-preset-dot"
+          data-color-preset="<%= preset %>"
+          data-tooltip="Apply <%= preset %>"
+          aria-label="Apply preset color <%= preset %>"
+        ></button>
+      <% } %>
+    </div>
+  <% } %>
+</div>

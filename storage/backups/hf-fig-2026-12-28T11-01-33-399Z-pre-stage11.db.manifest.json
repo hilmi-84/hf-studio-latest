@@ -1,0 +1,45 @@
+{
+  "format": "hf-fig-db-backup-v1",
+  "createdAt": "2026-12-28T11:01:33.417Z",
+  "label": "pre-stage11",
+  "backupFileName": "hf-fig-2026-12-28T11-01-33-399Z-pre-stage11.db",
+  "byteSize": 176128,
+  "sha256": "7113f9f126f9f3e349611ad52d62ddbbb322fd75c662ce97478c22b30785e4ad",
+  "sqliteVersion": "3.54.1",
+  "appliedMigrationCount": 3,
+  "appliedMigrations": [
+    {
+      "hash": "34e28160b49242d2f0a245aec224ff234b591476f3d17f1385ad620cb8d246ef",
+      "createdAt": 1798384715028
+    },
+    {
+      "hash": "ead2adac8cf831a79a9470b065e7fc7610ba1434acc43ee06149ae5e74f7fd08",
+      "createdAt": 1798409923175
+    },
+    {
+      "hash": "6afb5c50d5ecad8cd4f99e86ec9a5d20920db2dfdb4289c4e5e698245c9f5618",
+      "createdAt": 1798445691653
+    }
+  ],
+  "tableCount": 7,
+  "tableCounts": {
+    "assets": 0,
+    "audit_logs": 2,
+    "documents": 0,
+    "folders": 0,
+    "pages": 0,
+    "user_sessions": 0,
+    "users": 1
+  },
+  "sourceTableCountsSnapshot": {
+    "assets": 0,
+    "audit_logs": 2,
+    "documents": 0,
+    "folders": 0,
+    "pages": 0,
+    "user_sessions": 0,
+    "users": 1
+  },
+  "integrityOk": true,
+  "foreignKeyViolations": 0
+}

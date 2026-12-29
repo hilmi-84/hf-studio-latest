@@ -1,0 +1,154 @@
+<!-- Project Context Menu -->
+<div
+  class="context-menu ws-context-menu"
+  data-ws-context-menu="project"
+  role="menu"
+  aria-label="Project actions"
+  hidden
+>
+  <a class="menu-item" role="menuitem" data-ctx-group="normal" data-ctx-project-open href="#">Open</a>
+  <div class="menu-separator" role="separator" data-ctx-group="normal"></div>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="normal"
+    data-ctx-modal="rename-project"
+  >Rename</button>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="normal"
+    data-ctx-modal="move-project"
+  >Move</button>
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="normal" data-ctx-project-duplicate-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item" role="menuitem">Duplicate</button>
+  </form>
+  <div class="menu-separator" role="separator" data-ctx-group="normal"></div>
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="normal" data-ctx-project-trash-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
+  </form>
+
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="trashed" data-ctx-project-restore-form hidden>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item" role="menuitem">Restore</button>
+  </form>
+  <div class="menu-separator" role="separator" data-ctx-group="trashed" hidden></div>
+  <button
+    type="button"
+    class="menu-item menu-item-danger"
+    role="menuitem"
+    data-ctx-group="trashed"
+    data-ctx-modal="confirm-danger"
+    hidden
+  >Delete Forever</button>
+</div>
+
+<!-- Folder Context Menu -->
+<div
+  class="context-menu ws-context-menu"
+  data-ws-context-menu="folder"
+  role="menu"
+  aria-label="Folder actions"
+  hidden
+>
+  <a class="menu-item" role="menuitem" data-ctx-folder-open href="#">Open Folder</a>
+  <div class="menu-separator" role="separator" data-ctx-group="normal"></div>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="normal"
+    data-ctx-modal="rename-folder"
+  >Rename Folder</button>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="normal"
+    data-ctx-modal="move-folder"
+  >Move Folder</button>
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="normal" data-ctx-folder-duplicate-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item" role="menuitem">Duplicate Folder</button>
+  </form>
+  <div class="menu-separator" role="separator" data-ctx-group="normal"></div>
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="normal" data-ctx-folder-trash-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
+  </form>
+
+  <div class="menu-separator" role="separator" data-ctx-group="trashed" hidden></div>
+  <form class="ws-menu-form" method="POST" action="" data-ctx-group="trashed" data-ctx-folder-restore-form hidden>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="returnTo" value="<%= returnToUrl %>" />
+    <button type="submit" class="menu-item" role="menuitem">Restore</button>
+  </form>
+  <div class="menu-separator" role="separator" data-ctx-group="trashed" hidden></div>
+  <button
+    type="button"
+    class="menu-item menu-item-danger"
+    role="menuitem"
+    data-ctx-group="trashed"
+    data-ctx-modal="confirm-danger"
+    hidden
+  >Delete Forever</button>
+</div>
+
+<!-- Multi-Select Context Menu -->
+<div
+  class="context-menu ws-context-menu"
+  data-ws-context-menu="multi"
+  role="menu"
+  aria-label="Selected items actions"
+  hidden
+>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="multi-active"
+    data-ctx-multi-action="duplicate"
+  >Duplicate</button>
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="multi-active"
+    data-ctx-multi-action="move"
+  >Move</button>
+  <div class="menu-separator" role="separator" data-ctx-group="multi-active"></div>
+  <button
+    type="button"
+    class="menu-item menu-item-danger"
+    role="menuitem"
+    data-ctx-group="multi-active"
+    data-ctx-multi-action="trash"
+  >Trash</button>
+
+  <button
+    type="button"
+    class="menu-item"
+    role="menuitem"
+    data-ctx-group="multi-trash"
+    data-ctx-multi-action="restore"
+    hidden
+  >Restore</button>
+  <div class="menu-separator" role="separator" data-ctx-group="multi-trash" hidden></div>
+  <button
+    type="button"
+    class="menu-item menu-item-danger"
+    role="menuitem"
+    data-ctx-group="multi-trash"
+    data-ctx-multi-action="delete-forever"
+    hidden
+  >Delete Forever</button>
+</div>

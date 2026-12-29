@@ -1,0 +1,115 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="auth-shell">
+  <header class="auth-topbar">
+    <a class="site-brand" href="/">
+      <img class="site-brand-mark" src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png" alt="HF Frame mark" />
+      <span>HF Frame</span>
+    </a>
+    <a class="site-btn site-btn--ghost site-btn--sm" href="/">Back to Home</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="setup-heading">
+      <p class="site-kicker">ONE-TIME INITIALIZATION</p>
+      <h1 id="setup-heading" class="auth-title">Create First Administrator</h1>
+      <p class="auth-subtitle">
+        Configure the initial HF Frame administrator account. This setup route locks permanently immediately after creation.
+      </p>
+
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form class="site-form" method="POST" action="/setup" data-auth-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <div class="site-field">
+          <label class="site-label" for="setup-username">Administrator Username</label>
+          <input
+            id="setup-username"
+            class="site-input"
+            type="text"
+            name="username"
+            value="<%= formValues.username %>"
+            placeholder="admin"
+            minlength="3"
+            maxlength="32"
+            required
+            autofocus
+          />
+          <p class="site-field-hint">3–32 lowercase letters, numbers, dots, underscores, or hyphens.</p>
+        </div>
+
+        <div class="site-field">
+          <label class="site-label" for="setup-email">Email</label>
+          <input
+            id="setup-email"
+            class="site-input"
+            type="email"
+            name="email"
+            value="<%= formValues.email %>"
+            placeholder="admin@example.com"
+            required
+          />
+        </div>
+
+        <div class="site-field">
+          <label class="site-label" for="setup-display-name">Display Name</label>
+          <input
+            id="setup-display-name"
+            class="site-input"
+            type="text"
+            name="displayName"
+            value="<%= formValues.displayName %>"
+            placeholder="Workspace Administrator"
+            maxlength="80"
+          />
+        </div>
+
+        <div class="site-field">
+          <label class="site-label" for="setup-password">Password (minimum 8 characters)</label>
+          <div class="site-input-group">
+            <input
+              id="setup-password"
+              class="site-input"
+              type="password"
+              name="password"
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              class="site-input-toggle"
+              data-toggle-password="setup-password"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+        </div>
+
+        <% if (requiresSecret) { %>
+          <div class="site-field">
+            <label class="site-label" for="setup-secret">Bootstrap Setup Secret</label>
+            <input
+              id="setup-secret"
+              class="site-input"
+              type="password"
+              name="secret"
+              required
+            />
+            <p class="site-field-hint">Required because <code class="site-code">BOOTSTRAP_SECRET</code> is set on this server.</p>
+          </div>
+        <% } %>
+
+        <button type="submit" class="site-btn site-btn--primary site-btn--lg" data-submit-btn>
+          Create Administrator &amp; Continue
+        </button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/auth.js"></script>
+<%- include('../layouts/foot') %>

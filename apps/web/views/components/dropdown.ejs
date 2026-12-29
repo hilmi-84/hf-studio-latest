@@ -1,0 +1,140 @@
+<%
+  const alignRight = typeof align !== 'undefined' && align === 'right';
+  const wrapClass = typeof wrapperClass !== 'undefined' && wrapperClass ? wrapperClass : '';
+  const trigClass = typeof triggerClass !== 'undefined' ? triggerClass : 'icon-btn';
+  const trigTooltip = typeof triggerTooltip !== 'undefined' ? triggerTooltip : '';
+  const trigLabel = typeof triggerLabel !== 'undefined' ? triggerLabel : '';
+  const trigSubLabel = typeof triggerSubLabel !== 'undefined' ? triggerSubLabel : '';
+  const trigAvatar = typeof triggerAvatar !== 'undefined' ? triggerAvatar : '';
+  const trigImg = typeof triggerImg !== 'undefined' ? triggerImg : '';
+  const trigField = typeof triggerField !== 'undefined' ? triggerField : '';
+  const trigAriaLabel = typeof triggerAriaLabel !== 'undefined' ? triggerAriaLabel : '';
+  const extraMenuClass = typeof menuClass !== 'undefined' && menuClass ? menuClass : '';
+  const menuAlign = alignRight ? 'right' : 'left';
+  const menuPlacement = typeof placement !== 'undefined' && placement ? placement : '';
+  const profileHeader = typeof header !== 'undefined' && header ? header : null;
+  const useInlineChevron = typeof inlineChevron !== 'undefined' && Boolean(inlineChevron);
+%>
+<div
+  class="menu-anchor <%= wrapClass %>"
+  data-component="dropdown"
+  data-dropdown-id="<%= id %>"
+  data-dropdown-align="<%= menuAlign %>"
+  <% if (menuPlacement) { %>data-dropdown-placement="<%= menuPlacement %>"<% } %>
+>
+  <button
+    type="button"
+    class="<%= trigClass %>"
+    data-menu-trigger="<%= id %>"
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-controls="dropdown-menu-<%= id %>"
+    <% if (trigAriaLabel) { %>aria-label="<%= trigAriaLabel %>"<% } %>
+    <% if (trigTooltip) { %>data-tooltip="<%= trigTooltip %>"<% } %>
+  >
+    <% if (trigAvatar) { %>
+      <span class="ws-avatar" aria-hidden="true"><%= trigAvatar %></span>
+    <% } else if (trigImg) { %>
+      <img src="<%= trigImg %>" alt="<%= trigLabel || 'Menu' %>" />
+    <% } %>
+    <% if (trigSubLabel) { %>
+      <span class="ws-account-trigger-meta">
+        <span class="ws-user-name" <% if (trigField) { %>data-field="<%= trigField %>"<% } %>><%= trigLabel %></span>
+        <span class="ws-user-role"><%= trigSubLabel %></span>
+      </span>
+    <% } else if (trigLabel) { %>
+      <span <% if (trigField) { %>data-field="<%= trigField %>"<% } %>><%= trigLabel %></span>
+    <% } %>
+    <% if (useInlineChevron) { %>
+      <svg class="dropdown-chevron-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    <% } else { %>
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+    <% } %>
+  </button>
+
+  <div
+    id="dropdown-menu-<%= id %>"
+    class="dropdown-menu <%= alignRight ? 'is-right' : '' %> <%= extraMenuClass %>"
+    data-dropdown-menu="<%= id %>"
+    hidden
+    role="menu"
+    <% if (trigAriaLabel) { %>aria-label="<%= trigAriaLabel %>"<% } %>
+  >
+    <% if (profileHeader) { %>
+      <div class="dropdown-profile-header" role="presentation">
+        <% if (profileHeader.avatarText) { %>
+          <span class="dropdown-profile-avatar" aria-hidden="true"><%= profileHeader.avatarText %></span>
+        <% } %>
+        <div class="dropdown-profile-meta">
+          <span class="dropdown-profile-name"><%= profileHeader.title %></span>
+          <% if (profileHeader.subtitle) { %>
+            <span class="dropdown-profile-sub"><%= profileHeader.subtitle %></span>
+          <% } %>
+          <% if (profileHeader.meta) { %>
+            <span class="dropdown-profile-role"><%= profileHeader.meta %></span>
+          <% } %>
+        </div>
+      </div>
+      <div class="menu-separator" role="separator"></div>
+    <% } %>
+    <% for (const item of items) { %>
+      <% if (item.type === 'separator') { %>
+        <div class="menu-separator" role="separator"></div>
+      <% } else if (item.type === 'heading') { %>
+        <div class="menu-group-heading" role="presentation"><%= item.label %></div>
+      <% } else if (item.formAction) { %>
+        <form class="menu-item-form" method="<%= item.method || 'POST' %>" action="<%= item.formAction %>">
+          <% if (item.csrfToken) { %>
+            <input type="hidden" name="_csrf" value="<%= item.csrfToken %>" />
+          <% } %>
+          <button
+            type="submit"
+            class="menu-item <%= item.danger ? 'menu-item-danger' : '' %>"
+            role="menuitem"
+            <% if (item.disabled) { %>disabled aria-disabled="true"<% } %>
+          >
+            <span><%= item.label %></span>
+            <% if (item.shortcut) { %><span class="menu-shortcut"><%= item.shortcut %></span><% } %>
+          </button>
+        </form>
+      <% } else if (item.href) { %>
+        <a
+          class="menu-item <%= item.danger ? 'menu-item-danger' : '' %> <%= item.active ? 'is-active' : '' %> <%= item.itemClass || '' %>"
+          role="menuitem"
+          href="<%= item.href %>"
+          <% if (item.active) { %>aria-current="true"<% } %>
+          <% if (item.value) { %>data-sort-value="<%= item.value %>"<% } %>
+          <% if (item.disabled) { %>aria-disabled="true" tabindex="-1"<% } %>
+        >
+          <% if (item.showCheck && item.checkPosition === 'left') { %>
+            <svg class="menu-item-check menu-item-check--left" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.2 8.2L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          <% } %>
+          <span class="menu-item-label"><%= item.label %></span>
+          <% if (item.showCheck && item.checkPosition !== 'left') { %>
+            <svg class="menu-item-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          <% } else if (item.shortcut) { %>
+            <span class="menu-shortcut"><%= item.shortcut %></span>
+          <% } %>
+        </a>
+      <% } else { %>
+        <button
+          type="button"
+          class="menu-item <%= item.danger ? 'menu-item-danger' : '' %>"
+          role="menuitem"
+          <% if (item.menuAction) { %>data-menu-action="<%= item.menuAction %>"<% } %>
+          <% if (item.zoomPreset) { %>data-zoom-preset="<%= item.zoomPreset %>"<% } %>
+          <% if (item.disabled) { %>disabled aria-disabled="true"<% } %>
+        >
+          <span><%= item.label %></span>
+          <% if (item.shortcut) { %><span class="menu-shortcut"><%= item.shortcut %></span><% } %>
+        </button>
+      <% } %>
+    <% } %>
+  </div>
+</div>

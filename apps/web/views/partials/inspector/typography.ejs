@@ -1,0 +1,140 @@
+<div class="text-prop-stack">
+  <div class="missing-font-banner" data-missing-font-panel hidden role="status" aria-live="polite">
+    <div class="missing-font-banner-text">
+      <span class="missing-font-banner-title">Missing Font — Editing Locked</span>
+      <span class="missing-font-banner-summary" data-missing-font-summary></span>
+    </div>
+    <button
+      type="button"
+      class="missing-font-import-btn"
+      data-action="import-missing-font"
+    >
+      Import in Font Manager…
+    </button>
+  </div>
+
+  <div class="prop-row-full">
+    <select
+      class="dark-select"
+      id="prop-select-font-family"
+      data-prop-select="font-family"
+      aria-label="Font family"
+    >
+      <option value="__mixed__" disabled hidden>Mixed</option>
+      <option value="Inter">Inter</option>
+      <option value="Arial">Arial</option>
+      <option value="Helvetica">Helvetica</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Times New Roman">Times New Roman</option>
+      <option value="Courier New">Courier New</option>
+      <option value="monospace">monospace</option>
+      <option value="sans-serif">sans-serif</option>
+      <option value="serif">serif</option>
+      <option value="system-ui">system-ui</option>
+      <option value="ui-sans-serif">ui-sans-serif</option>
+      <option value="ui-serif">ui-serif</option>
+      <option value="ui-monospace">ui-monospace</option>
+      <option value="ui-rounded">ui-rounded</option>
+      <option value="cursive">cursive</option>
+      <option value="fantasy">fantasy</option>
+    </select>
+    <button
+      type="button"
+      class="font-manager-trigger-btn"
+      data-action="open-font-manager"
+      title="Import or manage custom document fonts"
+      aria-label="Import or manage custom fonts"
+    >
+      Fonts…
+    </button>
+  </div>
+
+  <div class="prop-grid-2">
+    <select
+      class="dark-select"
+      id="prop-select-font-weight"
+      data-prop-select="font-weight"
+      aria-label="Font weight"
+    >
+      <option value="__mixed__" disabled hidden>Mixed</option>
+      <option value="100">100 Thin</option>
+      <option value="200">200 Extra Light</option>
+      <option value="300">300 Light</option>
+      <option value="400">400 Regular</option>
+      <option value="500">500 Medium</option>
+      <option value="600">600 Semi Bold</option>
+      <option value="700">700 Bold</option>
+      <option value="800">800 Extra Bold</option>
+      <option value="900">900 Black</option>
+    </select>
+
+    <%- include('../../components/input', {
+      type: 'number',
+      step: 'any',
+      min: '1',
+      max: '1000',
+      prefix: 'Sz',
+      value: '16',
+      dataPropInput: 'font-size',
+      dataPropField: 'fontSize',
+      scrubHandle: 'font-size',
+      scrubAxis: 'x',
+      scrubTooltip: 'Drag horizontally to adjust Font Size (Shift: 5×)',
+      ariaLabel: 'Font size'
+    }) %>
+  </div>
+
+  <div class="prop-grid-2">
+    <%- include('../../components/input', {
+      type: 'number',
+      step: 'any',
+      min: '0.5',
+      max: '10',
+      prefix: 'LH',
+      value: '1.2',
+      dataPropInput: 'line-height',
+      dataPropField: 'lineHeight',
+      scrubHandle: 'line-height',
+      scrubAxis: 'x',
+      scrubTooltip: 'Drag horizontally to adjust Line Height multiplier (Shift: 5×)',
+      ariaLabel: 'Line height'
+    }) %>
+
+    <%- include('../../components/input', {
+      type: 'number',
+      step: 'any',
+      min: '-50',
+      max: '200',
+      prefix: 'LS',
+      value: '0',
+      dataPropInput: 'letter-spacing',
+      dataPropField: 'letterSpacing',
+      scrubHandle: 'letter-spacing',
+      scrubAxis: 'x',
+      scrubTooltip: 'Drag horizontally to adjust Letter Spacing px (Shift: 5×)',
+      ariaLabel: 'Letter spacing'
+    }) %>
+  </div>
+
+  <div class="prop-grid-2">
+    <%- include('../../components/input', {
+      type: 'number',
+      step: 'any',
+      min: '0',
+      max: '500',
+      prefix: 'PS',
+      value: '0',
+      dataPropInput: 'paragraph-spacing',
+      dataPropField: 'paragraphSpacing',
+      scrubHandle: 'paragraph-spacing',
+      scrubAxis: 'x',
+      scrubTooltip: 'Drag horizontally to adjust Paragraph Spacing px (Shift: 5×)',
+      ariaLabel: 'Paragraph spacing'
+    }) %>
+
+    <div class="prop-segmented" role="group" aria-label="Font style" data-prop-group="font-style">
+      <button type="button" class="prop-seg-btn" data-prop-choice="fontStyle:normal" aria-pressed="true" data-tooltip="Regular style">Reg</button>
+      <button type="button" class="prop-seg-btn" data-prop-choice="fontStyle:italic" aria-pressed="false" data-tooltip="Italic style">Ital</button>
+    </div>
+  </div>
+</div>

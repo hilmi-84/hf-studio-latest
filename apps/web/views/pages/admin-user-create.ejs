@@ -1,0 +1,124 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-title-wrap">
+        <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/admin">Admin Console</a>
+          <span>/</span>
+          <a href="/admin/users">Users</a>
+          <span>/</span>
+          <span>Create User</span>
+        </nav>
+        <h1 class="ws-page-title">Create User Account</h1>
+        <p class="ws-page-subtitle">Provision a new account with a one-time temporary password.</p>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin/users">Back to Users</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <% if (createdResult) { %>
+        <div class="secret-reveal-box" role="status" data-one-time-password-box>
+          <p class="site-alert site-alert--success">
+            Account <strong>@<%= createdResult.user.username %></strong> created (<%= createdResult.user.role %>). Copy the temporary password below now—it is shown only once and must be changed on first sign in.
+          </p>
+          <div class="secret-reveal-row">
+            <code class="secret-reveal-value" data-copy-value><%= createdResult.temporaryPasswordOnce %></code>
+            <button type="button" class="site-btn site-btn--secondary site-btn--sm" data-copy-trigger>Copy Temporary Password</button>
+          </div>
+          <div>
+            <a class="site-btn site-btn--ghost site-btn--sm" href="/admin/users/<%= createdResult.user.id %>">Open User Detail</a>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="site-alert site-alert--error" role="alert"><%= error %></div>
+      <% } %>
+
+      <section class="admin-panel" aria-labelledby="create-account-heading">
+        <h2 id="create-account-heading" class="admin-panel-title">Account Details</h2>
+        <form class="site-form" method="POST" action="/admin/users/create">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="admin-grid-2">
+            <div class="site-field">
+              <label class="site-label" for="create-username">Username</label>
+              <input
+                id="create-username"
+                class="site-input"
+                type="text"
+                name="username"
+                value="<%= formValues.username %>"
+                minlength="3"
+                maxlength="32"
+                required
+              />
+              <p class="site-field-hint">Lowercase letters, numbers, dots, underscores, or hyphens.</p>
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="create-email">Email</label>
+              <input
+                id="create-email"
+                class="site-input"
+                type="email"
+                name="email"
+                value="<%= formValues.email %>"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="site-field">
+              <label class="site-label" for="create-display-name">Display Name</label>
+              <input
+                id="create-display-name"
+                class="site-input"
+                type="text"
+                name="displayName"
+                value="<%= formValues.displayName %>"
+                maxlength="80"
+              />
+            </div>
+
+            <div class="site-field">
+              <label class="site-label" for="create-role">Role</label>
+              <select id="create-role" class="site-select" name="role">
+                <option value="user" <%= formValues.role === 'user' ? 'selected' : '' %>>User</option>
+                <option value="admin" <%= formValues.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="site-field">
+            <label class="site-label" for="create-temp-password">Temporary Password (Optional)</label>
+            <input
+              id="create-temp-password"
+              class="site-input"
+              type="text"
+              name="temporaryPassword"
+              minlength="8"
+              maxlength="128"
+              placeholder="Leave blank to generate a secure random temporary password"
+            />
+            <p class="site-field-hint">New users are required to set a personal password on first sign in.</p>
+          </div>
+
+          <div>
+            <button type="submit" class="site-btn site-btn--primary site-btn--lg">Create Account</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js"></script>
+<%- include('../layouts/foot') %>

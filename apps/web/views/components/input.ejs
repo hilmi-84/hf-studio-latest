@@ -1,0 +1,80 @@
+<%
+  const inputType = typeof type !== 'undefined' ? type : 'text';
+  const inputPrefix = typeof prefix !== 'undefined' ? prefix : '';
+  const inputSuffix = typeof suffix !== 'undefined' ? suffix : '';
+  const inputVal = typeof value !== 'undefined' ? value : '';
+  const inputPlaceholder = typeof placeholder !== 'undefined' ? placeholder : '';
+  const inputIcon = typeof icon !== 'undefined' ? icon : '';
+  const inputId = typeof id !== 'undefined' ? id : '';
+  const inputStep = typeof step !== 'undefined' ? step : '';
+  const inputTooltip = typeof tooltip !== 'undefined' ? tooltip : '';
+  const extraClass = typeof className !== 'undefined' ? className : '';
+  const actionAttr = typeof dataAction !== 'undefined' ? dataAction : '';
+  const propInputAttr = typeof dataPropInput !== 'undefined' ? dataPropInput : '';
+  const propFieldAttr = typeof dataPropField !== 'undefined' ? dataPropField : '';
+  const scrubKey = typeof scrubHandle !== 'undefined' ? scrubHandle : '';
+  const scrubDir = typeof scrubAxis !== 'undefined' ? scrubAxis : '';
+  const scrubTip = typeof scrubTooltip !== 'undefined' ? scrubTooltip : '';
+  const minVal = typeof min !== 'undefined' ? min : '';
+  const maxVal = typeof max !== 'undefined' ? max : '';
+  const isReadonly = typeof readonly !== 'undefined' && readonly;
+  const isDisabled = typeof disabled !== 'undefined' && disabled;
+  const inputElId = inputId || (propInputAttr ? `prop-input-${propInputAttr}` : '');
+%>
+<% if (inputType === 'search') { %>
+  <div class="search-input-wrap <%= extraClass %>">
+    <% if (inputIcon) { %><svg class="icon icon-sm"><use href="#<%= inputIcon %>" /></svg><% } %>
+    <input
+      type="search"
+      class="dark-input"
+      value="<%= inputVal %>"
+      placeholder="<%= inputPlaceholder %>"
+      <% if (actionAttr) { %>data-action="<%= actionAttr %>"<% } %>
+      aria-label="<%= ariaLabel %>"
+    />
+  </div>
+<% } else { %>
+  <div
+    class="prop-field <%= extraClass %><%= isDisabled ? ' is-disabled' : '' %>"
+    <% if (propInputAttr) { %>data-prop-wrap="<%= propInputAttr %>"<% } %>
+    <% if (inputTooltip) { %>data-tooltip="<%= inputTooltip %>"<% } %>
+  >
+    <% if (inputPrefix) { %>
+      <% if (scrubKey) { %>
+        <label
+          class="prop-prefix is-scrubbable prop-scrub-<%= scrubDir || 'x' %>"
+          for="<%= inputElId %>"
+          data-scrub-handle="<%= scrubKey %>"
+          data-scrub-axis="<%= scrubDir || 'x' %>"
+          <% if (scrubTip) { %>data-tooltip="<%= scrubTip %>"<% } %>
+          aria-label="Drag to adjust <%= ariaLabel %>"
+        ><%= inputPrefix %></label>
+      <% } else if (!isReadonly && inputElId) { %>
+        <label class="prop-prefix" for="<%= inputElId %>"><%= inputPrefix %></label>
+      <% } else { %>
+        <span class="prop-prefix"><%= inputPrefix %></span>
+      <% } %>
+    <% } %>
+    <% if (isReadonly) { %>
+      <span class="prop-value" <% if (propFieldAttr) { %>data-prop-field="<%= propFieldAttr %>"<% } %>><%= inputVal %></span>
+    <% } else { %>
+      <input
+        <% if (inputElId) { %>id="<%= inputElId %>"<% } %>
+        type="<%= inputType %>"
+        class="<%= inputType === 'number' ? 'prop-input-num' : 'prop-input-text' %>"
+        value="<%= inputVal %>"
+        <% if (inputPlaceholder) { %>placeholder="<%= inputPlaceholder %>"<% } %>
+        <% if (inputStep !== '') { %>step="<%= inputStep %>"<% } %>
+        <% if (minVal !== '') { %>min="<%= minVal %>"<% } %>
+        <% if (maxVal !== '') { %>max="<%= maxVal %>"<% } %>
+        <% if (propInputAttr) { %>data-prop-input="<%= propInputAttr %>"<% } %>
+        <% if (propFieldAttr) { %>data-prop-field="<%= propFieldAttr %>"<% } %>
+        <% if (actionAttr) { %>data-action="<%= actionAttr %>"<% } %>
+        <% if (isDisabled) { %>disabled<% } %>
+        aria-label="<%= ariaLabel %>"
+        autocomplete="off"
+      />
+    <% } %>
+    <% if (inputSuffix) { %><span class="prop-prefix prop-suffix"><%= inputSuffix %></span><% } %>
+  </div>
+<% } %>

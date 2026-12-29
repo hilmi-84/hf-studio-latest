@@ -1,0 +1,100 @@
+<%- include('../layouts/head', { title, cssScope: 'editor' }) %>
+<%- include('../partials/svg-sprite') %>
+
+<% const pageIsDemo = typeof isDemo !== 'undefined' && Boolean(isDemo); %>
+<div class="hf-fig-app<%= (typeof isReadOnly !== 'undefined' && isReadOnly) ? ' is-read-only' : '' %><%= pageIsDemo ? ' is-demo-workspace' : '' %>" data-stage="STAGE-10.5">
+  <%- include('../partials/topbar', {
+    health,
+    docTitle,
+    backToFilesUrl: typeof backToFilesUrl !== 'undefined' ? backToFilesUrl : (pageIsDemo ? '/' : '/files'),
+    project: typeof project !== 'undefined' ? project : null,
+    isOwner: typeof isOwner !== 'undefined' ? isOwner : true,
+    isReadOnly: typeof isReadOnly !== 'undefined' ? isReadOnly : false,
+    isDemo: pageIsDemo,
+    canEdit: typeof canEdit !== 'undefined' ? canEdit : true,
+    canOfferEditSignIn: typeof canOfferEditSignIn !== 'undefined' ? canOfferEditSignIn : false,
+    showPasswordPrompt: typeof showPasswordPrompt !== 'undefined' ? showPasswordPrompt : false,
+    loginUrl: typeof loginUrl !== 'undefined' ? loginUrl : '/login',
+    shareProtoUrl: typeof shareProtoUrl !== 'undefined' ? shareProtoUrl : '',
+  }) %>
+
+  <% if (pageIsDemo) { %>
+    <div class="demo-notice-banner" data-demo-notice-banner role="region" aria-label="Demo Workspace Notice" hidden>
+      <div class="demo-notice-banner-copy">
+        <strong>Demo Mode:</strong> Edits, fonts, and images autosave locally in your browser's IndexedDB. Export a <code>.hf-frame.json</code> package anytime to back up or share files.
+      </div>
+      <div class="demo-notice-banner-actions">
+        <button type="button" class="demo-banner-link-btn" data-action="open-demo-switcher">Demo Docs &amp; Export</button>
+        <a class="demo-banner-signin-link" href="/login">Sign in</a>
+        <button type="button" class="demo-banner-dismiss-btn" data-action="demo-banner-dismiss" aria-label="Dismiss demo notice">Dismiss</button>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="hf-fig-workspace" data-component="workspace">
+    <%- include('../partials/tool-rail') %>
+    <%- include('../partials/left-sidebar', {
+      pages,
+      activePageId,
+      initialLayers,
+      initialLayersTotal: typeof initialLayersTotal !== 'undefined' ? initialLayersTotal : (Array.isArray(initialLayers) ? initialLayers.length : 0),
+      initialLayersTruncated: typeof initialLayersTruncated !== 'undefined' ? initialLayersTruncated : false,
+    }) %>
+    <button
+      type="button"
+      class="icon-btn workspace-toggle-btn"
+      data-action="toggle-workspace"
+      aria-expanded="true"
+      aria-controls="left-nav-panel left-sidebar-panel right-inspector-panel"
+      aria-label="Collapse workspace"
+      data-tooltip="Collapse workspace"
+      data-shortcut="Ctrl+\"
+      data-tooltip-placement="bottom"
+    >
+      <svg class="icon" aria-hidden="true"><use href="#ico-sidebar" /></svg>
+    </button>
+    <div
+      class="panel-resizer panel-resizer-left"
+      data-panel-resizer="left"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize left panel"
+      aria-valuemin="180"
+      aria-valuemax="420"
+      aria-valuenow="240"
+      tabindex="0"
+    ></div>
+    <%- include('../partials/canvas-viewport', { toolGroups, toolbarGroups }) %>
+    <div
+      class="panel-resizer panel-resizer-right"
+      data-panel-resizer="right"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize right inspector"
+      aria-valuemin="200"
+      aria-valuemax="420"
+      aria-valuenow="244"
+      tabindex="0"
+    ></div>
+    <%- include('../partials/right-inspector') %>
+  </div>
+</div>
+
+<%- include('../components/bottom-toolbar-group-menu') %>
+<%- include('../components/bottom-toolbar-overflow') %>
+<%- include('../components/context-menu') %>
+<%- include('../components/tooltip') %>
+<%- include('../components/modal') %>
+<%- include('../components/share-dialog') %>
+<%- include('../components/web-to-frame-modal') %>
+<%- include('../components/font-manager-modal') %>
+<% if (pageIsDemo) { %>
+  <%- include('../components/demo-switcher-modal') %>
+<% } %>
+<%- include('../components/prototype-preview') %>
+<%- include('../components/scrub-cursor') %>
+
+<script id="hf-frame-initial-document" type="application/json"><%- serializedDocumentJson %></script>
+<script id="hf-frame-project-meta" type="application/json"><%- typeof projectMetaJson !== 'undefined' ? projectMetaJson : '{}' %></script>
+<script type="module" src="/static/js/core/app.js?rev=18.6"></script>
+<%- include('../layouts/foot') %>

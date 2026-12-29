@@ -1,0 +1,223 @@
+.hf-fig-app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--hf-fig-bg-app);
+}
+
+.hf-fig-topbar {
+  height: var(--hf-fig-topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hf-fig-space-2);
+  padding: 0 var(--hf-fig-space-25);
+  background-color: var(--hf-fig-bg-panel);
+  border-bottom: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  z-index: var(--hf-fig-z-topbar);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--hf-fig-space-15);
+  min-width: 0;
+}
+
+.topbar-left {
+  flex: 1 1 auto;
+}
+
+.topbar-right {
+  flex: 0 0 auto;
+}
+
+.topbar-history-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 18px;
+  background-color: var(--hf-fig-border-subtle);
+  margin: 0 var(--hf-fig-space-1);
+  flex-shrink: 0;
+}
+
+.hf-fig-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.hf-fig-tool-rail {
+  width: var(--hf-fig-rail-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--hf-fig-space-2) 0;
+  background-color: var(--hf-fig-bg-rail);
+  border-right: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  z-index: var(--hf-fig-z-rail);
+  transition: opacity var(--hf-fig-ease-panel);
+}
+
+.hf-fig-sidebar {
+  width: var(--hf-fig-sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hf-fig-bg-panel);
+  border-right: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  z-index: var(--hf-fig-z-panels);
+  min-width: 0;
+  overflow: hidden;
+  transition: opacity var(--hf-fig-ease-panel);
+}
+
+.hf-fig-canvas-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--hf-fig-bg-canvas);
+  z-index: var(--hf-fig-z-canvas);
+}
+
+.hf-fig-inspector {
+  width: var(--hf-fig-inspector-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hf-fig-bg-panel);
+  border-left: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  z-index: var(--hf-fig-z-panels);
+  min-width: 0;
+  overflow: hidden;
+  transition: opacity var(--hf-fig-ease-panel);
+}
+
+/* Unified Workspace Collapse: hides left rail, left sidebar, resizers, and right inspector */
+.hf-fig-tool-rail.is-collapsed,
+.hf-fig-sidebar.is-collapsed,
+.hf-fig-inspector.is-collapsed,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-inspector,
+.hf-fig-workspace.is-workspace-collapsed .panel-resizer,
+.hf-fig-workspace.is-right-narrow-hidden .hf-fig-inspector,
+.hf-fig-workspace.is-right-narrow-hidden .panel-resizer-right {
+  display: none;
+}
+
+/* Independent Panel Resizer Handles */
+.panel-resizer {
+  position: relative;
+  width: 5px;
+  flex-shrink: 0;
+  margin: 0 -2px;
+  cursor: col-resize;
+  z-index: calc(var(--hf-fig-z-panels) + 2);
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+}
+
+.panel-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+  background-color: transparent;
+  transition: background-color var(--hf-fig-ease-fast), width var(--hf-fig-ease-fast), left var(--hf-fig-ease-fast);
+}
+
+.panel-resizer:hover::after,
+.panel-resizer:focus-visible::after,
+.panel-resizer.is-active::after {
+  left: 1px;
+  width: 3px;
+  background-color: var(--hf-fig-accent);
+}
+
+.panel-resizer:focus-visible {
+  outline: none;
+}
+
+.hf-fig-workspace.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.hf-fig-workspace.is-resizing .hf-fig-canvas-viewport {
+  pointer-events: none;
+}
+
+/* Responsive desktop, tablet & mobile breakpoints */
+@media (max-width: 1120px) {
+  .file-status-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .hf-fig-topbar {
+    gap: var(--hf-fig-space-1);
+    padding: 0 var(--hf-fig-space-15);
+  }
+
+  .doc-name-btn,
+  .doc-name {
+    max-width: 140px;
+  }
+
+  .topbar-divider {
+    margin: 0 2px;
+  }
+}
+
+@media (max-width: 740px) {
+  .hf-fig-inspector,
+  .panel-resizer-right {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --hf-fig-rail-width: 44px;
+  }
+
+  .left-nav-label {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .autosave-indicator {
+    display: none;
+  }
+
+  .doc-name-btn,
+  .doc-name {
+    max-width: 96px;
+  }
+
+  .topbar-brand-btn .dropdown-label,
+  .topbar-brand-btn > span {
+    display: none;
+  }
+}

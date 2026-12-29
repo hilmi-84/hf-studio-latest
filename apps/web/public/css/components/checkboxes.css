@@ -1,0 +1,65 @@
+.hf-fig-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hf-fig-space-15);
+  height: var(--hf-fig-input-height);
+  padding: 0 7px;
+  border-radius: var(--hf-fig-radius-sm);
+  background-color: var(--hf-fig-bg-input);
+  border: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  cursor: pointer;
+  font-size: var(--hf-fig-text-sm);
+  color: var(--hf-fig-text-default);
+}
+
+.hf-fig-checkbox:hover {
+  border-color: var(--hf-fig-border-default);
+}
+
+.hf-fig-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.hf-fig-checkbox-box {
+  width: 13px;
+  height: 13px;
+  border-radius: var(--hf-fig-radius-xs);
+  border: var(--hf-fig-border-width) solid var(--hf-fig-border-strong);
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--hf-fig-ease-fast), border-color var(--hf-fig-ease-fast);
+}
+
+.hf-fig-checkbox-box svg {
+  width: 9px;
+  height: 9px;
+  stroke: #ffffff;
+  stroke-width: 2;
+  fill: none;
+  opacity: 0;
+}
+
+.hf-fig-checkbox-input:checked + .hf-fig-checkbox-box {
+  background-color: var(--hf-fig-accent);
+  border-color: var(--hf-fig-accent);
+}
+
+.hf-fig-checkbox-input:checked + .hf-fig-checkbox-box svg {
+  opacity: 1;
+}
+
+.hf-fig-checkbox-input:focus-visible + .hf-fig-checkbox-box {
+  box-shadow: var(--hf-fig-focus-ring);
+}
+
+.hf-fig-checkbox-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,14 @@
+<%- include('../layouts/head', { title }) %>
+
+<div class="site-status-shell">
+  <main class="site-status-card" aria-labelledby="forbidden-heading">
+    <p class="site-kicker"><%= typeof kicker !== 'undefined' ? kicker : 'HF STUDIO · ACCESS CONTROL' %></p>
+    <h1 id="forbidden-heading" class="site-status-title"><%= typeof heading !== 'undefined' ? heading : 'Access Denied' %></h1>
+    <p class="site-status-copy"><%= message %></p>
+    <div class="site-status-actions">
+      <a class="site-btn site-btn--primary" href="<%= typeof backUrl !== 'undefined' ? backUrl : '/' %>"><%= typeof backLabel !== 'undefined' ? backLabel : 'Continue' %></a>
+    </div>
+  </main>
+</div>
+
+<%- include('../layouts/foot') %>

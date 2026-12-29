@@ -1,0 +1,61 @@
+<div class="prop-grid-2">
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    min: '0',
+    prefix: 'W',
+    value: '184',
+    dataPropInput: 'w',
+    dataPropField: 'w',
+    scrubHandle: 'w',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to resize Width (Shift: 5×)',
+    ariaLabel: 'Width'
+  }) %>
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    min: '0',
+    prefix: 'H',
+    value: '48',
+    dataPropInput: 'h',
+    dataPropField: 'h',
+    scrubHandle: 'h',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to resize Height (Shift: 5×)',
+    ariaLabel: 'Height'
+  }) %>
+  <%- include('../../components/input', {
+    type: 'number',
+    step: 'any',
+    min: '0',
+    prefix: 'R',
+    value: '8',
+    dataPropInput: 'corner-radius',
+    dataPropField: 'cornerRadius',
+    scrubHandle: 'corner-radius',
+    scrubAxis: 'x',
+    scrubTooltip: 'Drag horizontally to adjust Corner radius (Shift: 5×)',
+    tooltip: 'Corner radius (Rectangle, Frame, Section)',
+    ariaLabel: 'Corner radius'
+  }) %>
+  <button
+    type="button"
+    class="prop-lock-ratio-btn"
+    data-action="toggle-aspect-lock"
+    aria-pressed="false"
+    aria-label="Lock aspect ratio"
+    data-tooltip="Constrain proportions when resizing on canvas or in W/H"
+  >
+    <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-lock" /></svg>
+    <span>Ratio</span>
+  </button>
+</div>
+<div class="prop-text-resize-row" data-text-only-row="auto-resize" hidden>
+  <span class="prop-row-label">Resize</span>
+  <div class="prop-segmented prop-segmented-3" role="group" aria-label="Text resizing mode" data-prop-group="auto-resize">
+    <button type="button" class="prop-seg-btn" data-prop-choice="autoResize:width" aria-pressed="false" data-tooltip="Auto Width">Auto W</button>
+    <button type="button" class="prop-seg-btn" data-prop-choice="autoResize:height" aria-pressed="true" data-tooltip="Auto Height">Auto H</button>
+    <button type="button" class="prop-seg-btn" data-prop-choice="autoResize:none" aria-pressed="false" data-tooltip="Fixed Size">Fixed</button>
+  </div>
+</div>

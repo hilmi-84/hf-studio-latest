@@ -1,0 +1,239 @@
+<div class="hf-modal-backdrop share-dialog-backdrop" data-component="share-dialog" hidden aria-hidden="true">
+  <div class="hf-modal share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+    <div class="share-dialog-header">
+      <div class="share-dialog-heading">
+        <div class="share-dialog-icon-badge" aria-hidden="true">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-share" /></svg>
+        </div>
+        <div class="share-dialog-titles">
+          <h2 id="share-dialog-title" class="share-dialog-title" data-share-title>Share document</h2>
+          <p class="share-dialog-subtitle">Manage access and copy the share link</p>
+        </div>
+      </div>
+      <button type="button" class="share-close-btn" data-action="share-close" aria-label="Close share dialog">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-close" /></svg>
+      </button>
+    </div>
+
+    <div class="share-dialog-body">
+      <div class="share-demo-notice" data-share-demo-notice hidden>
+        <p class="share-demo-notice-text">
+          Cloud share links require an authenticated HF Studio account. In Demo Workspace, designs are saved locally in your browser. Export a portable <code>.hf-frame.json</code> package to share or move your document.
+        </p>
+        <div class="share-demo-notice-actions">
+          <button type="button" class="hf-fig-btn hf-fig-btn--primary" data-action="share-export-demo-package">
+            Export .hf-frame.json Package
+          </button>
+          <a class="hf-fig-btn hf-fig-btn--secondary" href="/login">Sign in to HF Studio</a>
+        </div>
+      </div>
+
+      <!-- Share Link Section -->
+      <div class="share-link-section" data-share-server-section>
+        <div class="share-url-shell">
+          <span class="share-url-leading-icon" aria-hidden="true">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-link" /></svg>
+          </span>
+          <input
+            id="share-url-input"
+            type="text"
+            class="share-url-input"
+            data-share-field="shareUrl"
+            readonly
+            aria-label="Share URL"
+          />
+          <button
+            type="button"
+            class="share-open-btn"
+            data-action="share-open-active"
+            title="Open link in new tab"
+            aria-label="Open link in new tab"
+          >
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-external" /></svg>
+          </button>
+          <button type="button" class="share-copy-btn" data-action="share-copy-link">
+            <svg class="icon icon-sm" data-share-copy-icon aria-hidden="true"><use href="#ico-copy" /></svg>
+            <span data-share-copy-label>Copy link</span>
+          </button>
+        </div>
+
+        <p class="share-url-hint" data-share-url-hint>
+          Includes both Frame view and interactive Prototype Player.
+        </p>
+      </div>
+
+      <div class="share-divider" role="separator"></div>
+
+      <!-- Access Control Section -->
+      <div class="share-access-section">
+        <div class="share-section-label">General access</div>
+
+        <div class="share-access-card">
+          <div class="share-access-avatar" data-share-visibility-icon-wrap aria-hidden="true">
+            <svg class="icon icon-sm" data-share-visibility-icon><use href="#ico-lock" /></svg>
+          </div>
+
+          <div class="share-access-controls">
+            <!-- Custom Visibility Dropdown -->
+            <div class="share-dd" data-share-dd="visibility">
+              <button
+                type="button"
+                class="share-dd-trigger"
+                data-share-dd-trigger="visibility"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="share-dd-menu-visibility"
+              >
+                <span class="share-dd-trigger-label" data-share-dd-label="visibility">Private</span>
+                <svg class="icon icon-sm share-dd-chevron" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+              </button>
+
+              <div
+                id="share-dd-menu-visibility"
+                class="share-dd-menu"
+                data-share-dd-menu="visibility"
+                role="listbox"
+                aria-label="Link visibility"
+                hidden
+              >
+                <button
+                  type="button"
+                  class="share-dd-option is-selected"
+                  role="option"
+                  aria-selected="true"
+                  data-share-dd-option="visibility"
+                  data-value="private"
+                >
+                  <span class="share-dd-opt-icon" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-lock" /></svg>
+                  </span>
+                  <span class="share-dd-opt-copy">
+                    <span class="share-dd-opt-title">Private</span>
+                    <span class="share-dd-opt-sub">Only you can access this file</span>
+                  </span>
+                  <span class="share-dd-opt-check" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-check" /></svg>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="share-dd-option"
+                  role="option"
+                  aria-selected="false"
+                  data-share-dd-option="visibility"
+                  data-value="link"
+                >
+                  <span class="share-dd-opt-icon is-globe" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-globe" /></svg>
+                  </span>
+                  <span class="share-dd-opt-copy">
+                    <span class="share-dd-opt-title">Anyone with the link</span>
+                    <span class="share-dd-opt-sub">Can access via design or prototype link</span>
+                  </span>
+                  <span class="share-dd-opt-check" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-check" /></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Custom Permission Dropdown -->
+            <div class="share-dd share-dd--compact" data-share-dd="accessLevel" data-share-access-group hidden>
+              <button
+                type="button"
+                class="share-dd-trigger share-dd-trigger--compact"
+                data-share-dd-trigger="accessLevel"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="share-dd-menu-accessLevel"
+              >
+                <span class="share-dd-trigger-label" data-share-dd-label="accessLevel">Can view</span>
+                <svg class="icon icon-sm share-dd-chevron" aria-hidden="true"><use href="#ico-chevron-down" /></svg>
+              </button>
+
+              <div
+                id="share-dd-menu-accessLevel"
+                class="share-dd-menu share-dd-menu--right"
+                data-share-dd-menu="accessLevel"
+                role="listbox"
+                aria-label="Permission level"
+                hidden
+              >
+                <button
+                  type="button"
+                  class="share-dd-option is-selected"
+                  role="option"
+                  aria-selected="true"
+                  data-share-dd-option="accessLevel"
+                  data-value="view"
+                >
+                  <span class="share-dd-opt-icon" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-eye" /></svg>
+                  </span>
+                  <span class="share-dd-opt-copy">
+                    <span class="share-dd-opt-title">Can view</span>
+                    <span class="share-dd-opt-sub">Read-only · No account needed</span>
+                  </span>
+                  <span class="share-dd-opt-check" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-check" /></svg>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="share-dd-option"
+                  role="option"
+                  aria-selected="false"
+                  data-share-dd-option="accessLevel"
+                  data-value="edit"
+                >
+                  <span class="share-dd-opt-icon is-accent" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-edit" /></svg>
+                  </span>
+                  <span class="share-dd-opt-copy">
+                    <span class="share-dd-opt-title">Can edit</span>
+                    <span class="share-dd-opt-sub">Requires HF Studio account</span>
+                  </span>
+                  <span class="share-dd-opt-check" aria-hidden="true">
+                    <svg class="icon icon-sm"><use href="#ico-check" /></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="share-help" data-share-access-help hidden>
+          Guests can view in read-only mode. Editing requires an existing HF Studio account.
+        </p>
+      </div>
+
+      <!-- People with access / Owner row -->
+      <div class="share-people-section">
+        <div class="share-section-label">People with access</div>
+        <div class="share-owner-row">
+          <div class="share-owner-avatar" data-share-owner-initials aria-hidden="true">O</div>
+          <div class="share-owner-meta">
+            <span class="share-owner-name" data-share-owner-name>You</span>
+            <span class="share-owner-sub" data-share-owner-sub>Document owner</span>
+          </div>
+          <span class="share-owner-badge">Owner</span>
+        </div>
+      </div>
+
+      <div class="share-account-note">
+        Editing shared links requires an existing HF Studio account. Public sign-up is disabled on this instance.
+      </div>
+
+      <div class="share-status-line" data-share-status role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="share-dialog-footer">
+      <button type="button" class="share-footer-secondary" data-action="share-copy-legacy-view" hidden>
+        Copy legacy view URL
+      </button>
+      <button type="button" class="hf-fig-btn share-done-btn" data-action="share-close">Done</button>
+    </div>
+  </div>
+</div>

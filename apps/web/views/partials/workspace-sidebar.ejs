@@ -1,0 +1,310 @@
+<%
+  const visibleSidebarFolders = (folders || []).filter((f) => !f.isTrashed);
+  const folderById = new Map();
+  const folderChildrenMap = new Map();
+  for (const f of visibleSidebarFolders) {
+    folderById.set(f.id, f);
+  }
+  for (const f of visibleSidebarFolders) {
+    const parentKey = f.parentId && folderById.has(f.parentId) ? f.parentId : '__root__';
+    if (!folderChildrenMap.has(parentKey)) folderChildrenMap.set(parentKey, []);
+    folderChildrenMap.get(parentKey).push(f);
+  }
+
+  const activeAncestorIds = new Set();
+  if (activeFolder && activeFolder.id && folderById.has(activeFolder.id)) {
+    const guard = new Set();
+    let cursor = folderById.get(activeFolder.id).parentId;
+    while (cursor && folderById.has(cursor) && !guard.has(cursor)) {
+      guard.add(cursor);
+      activeAncestorIds.add(cursor);
+      cursor = folderById.get(cursor).parentId;
+    }
+  }
+
+  const rootFolders = folderChildrenMap.get('__root__') || [];
+  const avatarInitial = (currentUser?.displayName || currentUser?.username || 'U').slice(0, 1).toUpperCase();
+
+  const renderFolderTreeNodes = (nodes, depth, visited) => {
+    const safeDepth = Math.min(4, depth);
+    for (const f of nodes) {
+      if (visited.has(f.id)) continue;
+      const nextVisited = new Set(visited);
+      nextVisited.add(f.id);
+      const children = (folderChildrenMap.get(f.id) || []).filter((child) => !nextVisited.has(child.id));
+      const hasChildren = children.length > 0;
+      const isActive = Boolean(activeFolder && activeFolder.id === f.id);
+      const isExpanded = hasChildren && activeAncestorIds.has(f.id);
+      const childListId = `ws-tree-children-${f.id}`;
+%>
+  <li
+    class="ws-tree-item"
+    role="treeitem"
+    data-tree-item
+    data-folder-id="<%= f.id %>"
+    data-depth="<%= safeDepth %>"
+    data-has-children="<%= hasChildren ? '1' : '0' %>"
+    <% if (hasChildren) { %>aria-expanded="<%= isExpanded ? 'true' : 'false' %>"<% } %>
+    aria-selected="<%= isActive ? 'true' : 'false' %>"
+  >
+    <div
+      class="ws-tree-row <%= isActive ? 'is-active' : '' %>"
+      data-depth="<%= safeDepth %>"
+      data-context-type="folder"
+      data-folder-id="<%= f.id %>"
+      data-folder-slug="<%= f.slug %>"
+      data-folder-name="<%= f.name %>"
+      data-folder-parent-id="<%= f.parentId || '' %>"
+      data-folder-trashed="0"
+      data-folder-href="<%= f.canonicalUrl || f.url %>"
+      data-drop-folder-target="1"
+    >
+      <% if (hasChildren) { %>
+        <button
+          type="button"
+          class="ws-tree-toggle"
+          data-tree-toggle
+          aria-expanded="<%= isExpanded ? 'true' : 'false' %>"
+          aria-controls="<%= childListId %>"
+          aria-label="Toggle <%= f.name %> subfolders"
+        >
+          <svg class="ws-tree-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      <% } else { %>
+        <span class="ws-tree-spacer" aria-hidden="true"></span>
+      <% } %>
+      <a
+        class="ws-tree-link <%= isActive ? 'is-active' : '' %>"
+        href="<%= f.canonicalUrl || f.url %>"
+        draggable="false"
+        <% if (isActive) { %>aria-current="page"<% } %>
+      >
+        <svg class="ws-tree-folder-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4.25A1.25 1.25 0 0 1 3.25 3h2.8a1.25 1.25 0 0 1 .88.37l.94.93h4.88A1.25 1.25 0 0 1 14 5.55v6.2A1.25 1.25 0 0 1 12.75 13h-9.5A1.25 1.25 0 0 1 2 11.75v-7.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+        </svg>
+        <span class="ws-nav-item-text"><%= f.name %></span>
+      </a>
+      <span class="ws-nav-count"><%= f.projectCount %></span>
+    </div>
+    <% if (hasChildren) { %>
+      <ul
+        id="<%= childListId %>"
+        class="ws-tree-children"
+        role="group"
+        data-tree-children
+        <%= isExpanded ? '' : 'hidden' %>
+      >
+        <% renderFolderTreeNodes(children, depth + 1, nextVisited); %>
+      </ul>
+    <% } %>
+  </li>
+<%
+    }
+  };
+%>
+<%
+  const accountMenuItems = [
+    {
+      label: 'Account Settings',
+      href: '/files/settings',
+      active: activeView === 'settings',
+    },
+  ];
+  if (currentUser.role === 'admin') {
+    accountMenuItems.push({
+      label: 'Admin Console',
+      href: '/admin',
+    });
+  }
+  accountMenuItems.push({ type: 'separator' });
+  accountMenuItems.push({
+    label: 'Log Out',
+    formAction: '/logout',
+    method: 'POST',
+    csrfToken,
+    danger: true,
+  });
+%>
+<aside class="ws-sidebar" aria-label="Workspace navigation">
+  <div class="ws-sidebar-top">
+    <div class="ws-brand-row">
+      <a class="site-brand" href="/files" draggable="false">
+        <img
+          class="site-brand-mark site-brand-mark--studio"
+          src="<%= (typeof studioBrand !== 'undefined' && studioBrand?.logoUrl) ? studioBrand.logoUrl : '/assets/hf-studio-logo.png' %>"
+          alt="<%= (typeof studioBrand !== 'undefined' && studioBrand?.name) ? studioBrand.name : 'HF Studio' %>"
+          width="24"
+          height="24"
+        />
+        <span><%= (typeof studioBrand !== 'undefined' && studioBrand?.name) ? studioBrand.name : 'HF Studio' %></span>
+      </a>
+    </div>
+
+    <%- include('../components/dropdown', {
+      id: 'account-menu',
+      wrapperClass: 'ws-account-dropdown',
+      triggerClass: 'ws-account-trigger',
+      triggerAvatar: avatarInitial,
+      triggerLabel: currentUser.displayName,
+      triggerSubLabel: `@${currentUser.username} · ${currentUser.role}`,
+      triggerAriaLabel: 'Account menu',
+      menuClass: 'dropdown-menu--account',
+      align: 'left',
+      inlineChevron: true,
+      header: {
+        avatarText: avatarInitial,
+        title: currentUser.displayName,
+        subtitle: currentUser.email || `@${currentUser.username}`,
+        meta: currentUser.role,
+      },
+      items: accountMenuItems,
+    }) %>
+
+    <%
+      const safeSearchView = typeof activeView === 'string' && ['recent', 'all', 'folder', 'trash'].includes(activeView)
+        ? activeView
+        : 'all';
+      const safeSearchFolderId = typeof activeFolder !== 'undefined' && activeFolder?.id ? activeFolder.id : '';
+      const safeSearchFolderName = typeof activeFolder !== 'undefined' && activeFolder?.name ? activeFolder.name : '';
+      const safeSearchProductId = typeof activeProductId === 'string' ? activeProductId : '';
+      const safeSearchProductLabel = safeSearchProductId === 'frame' ? 'HF Frame' : '';
+      const searchScopePlaceholder = safeSearchView === 'trash'
+        ? (safeSearchFolderName ? `Search in ${safeSearchFolderName} (Trash)...` : 'Search in Trash...')
+        : safeSearchView === 'folder' && safeSearchFolderName
+          ? `Search in ${safeSearchFolderName}...`
+          : safeSearchView === 'recent'
+            ? 'Search recent projects...'
+            : safeSearchProductLabel
+              ? `Search ${safeSearchProductLabel}...`
+              : 'Search projects & folders...';
+    %>
+    <div
+      class="ws-search-widget"
+      data-workspace-search
+      data-ws-view="<%= safeSearchView %>"
+      data-ws-active-folder-id="<%= safeSearchFolderId %>"
+      data-ws-active-folder-name="<%= safeSearchFolderName %>"
+      data-ws-product="<%= safeSearchProductId %>"
+    >
+      <button
+        type="button"
+        class="ws-search-trigger"
+        data-search-trigger
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="ws-search-popup"
+      >
+        <svg class="ws-search-trigger-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <span class="ws-search-trigger-label" data-search-trigger-label><%= searchScopePlaceholder %></span>
+      </button>
+
+      <div
+        id="ws-search-popup"
+        class="ws-search-popup"
+        data-search-popup
+        role="dialog"
+        aria-label="Search workspace"
+        hidden
+      >
+        <div class="ws-search-input-wrap" role="search">
+          <svg class="ws-search-input-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            class="ws-search-input"
+            data-search-input
+            placeholder="<%= searchScopePlaceholder %>"
+            autocomplete="off"
+            aria-label="<%= searchScopePlaceholder %>"
+            aria-controls="ws-search-results"
+            aria-autocomplete="list"
+          />
+        </div>
+        <div class="ws-search-state" data-search-status aria-live="polite" hidden></div>
+        <div
+          id="ws-search-results"
+          class="ws-search-results"
+          data-search-results
+          role="listbox"
+          aria-label="Matching workspace items"
+        ></div>
+      </div>
+    </div>
+
+    <%
+      const navCounts = (typeof productCounts !== 'undefined' && productCounts && typeof productCounts === 'object')
+        ? productCounts
+        : {};
+      const currentProductId = typeof activeProductId === 'string' ? activeProductId : '';
+      const isAllProjectsActive = activeView === 'all' && !currentProductId;
+    %>
+    <nav class="ws-nav-group" aria-label="Workspace views">
+      <a
+        class="ws-nav-item <%= isAllProjectsActive ? 'is-active' : '' %>"
+        href="/files"
+        draggable="false"
+        data-drop-root-target="1"
+        <% if (isAllProjectsActive) { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <span class="ws-nav-item-text">All Projects</span>
+        </span>
+        <% if (typeof navCounts.all === 'number') { %>
+          <span class="ws-nav-count"><%= navCounts.all %></span>
+        <% } %>
+      </a>
+      <a
+        class="ws-nav-item <%= activeView === 'recent' ? 'is-active' : '' %>"
+        href="/files/recent"
+        draggable="false"
+        <% if (activeView === 'recent') { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <span class="ws-nav-item-text">Recent</span>
+        </span>
+      </a>
+      <a
+        class="ws-nav-item <%= activeView === 'trash' ? 'is-active' : '' %>"
+        href="/files/trash"
+        draggable="false"
+        <% if (activeView === 'trash') { %>aria-current="page"<% } %>
+      >
+        <span class="ws-nav-item-main">
+          <span class="ws-nav-item-text">Trash</span>
+        </span>
+        <% if (typeof trashedCount === 'number' && trashedCount > 0) { %>
+          <span class="ws-nav-count"><%= trashedCount %></span>
+        <% } %>
+      </a>
+    </nav>
+
+    <div class="ws-nav-group">
+      <div class="ws-nav-label-row">
+        <span>Folders</span>
+        <button type="button" class="ws-action-chip" data-open-modal="create-folder" aria-label="New folder">+ New</button>
+      </div>
+      <div class="ws-folders-scroll">
+        <% if (rootFolders.length === 0) { %>
+          <p class="ws-empty-inline">No folders yet</p>
+        <% } else { %>
+          <ul
+            class="ws-folder-tree"
+            role="tree"
+            aria-label="Workspace folders"
+            data-folder-tree
+            data-user-id="<%= currentUser?.id || 'anonymous' %>"
+          >
+            <% renderFolderTreeNodes(rootFolders, 0, new Set()); %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</aside>

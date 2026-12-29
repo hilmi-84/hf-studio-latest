@@ -1,0 +1,107 @@
+<%
+  const resolvedDescription = typeof metaDescription === 'string' && metaDescription.trim()
+    ? metaDescription.trim()
+    : 'HF Frame — Browser-based vector and UI design editor built with Node.js, Express, EJS, and Vanilla JS ES Modules.';
+  const isLandingPage = typeof isLanding !== 'undefined' && Boolean(isLanding);
+  const resolvedCssScope = isLandingPage
+    ? 'landing'
+    : (typeof cssScope === 'string' && ['editor', 'share', 'player', 'site'].includes(cssScope)
+        ? cssScope
+        : 'site');
+  const resolvedSiteName = typeof ogSiteName === 'string' && ogSiteName.trim()
+    ? ogSiteName.trim()
+    : (isLandingPage ? 'HF Studio' : 'HF Frame');
+  const resolvedBrandImage = typeof brandImage === 'string' && brandImage.trim()
+    ? brandImage.trim()
+    : (isLandingPage ? '/assets/hf-studio-logo.png' : '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png');
+%>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+    <title><%= title %></title>
+    <meta name="description" content="<%= resolvedDescription %>" />
+    <meta property="og:type" content="<%= typeof ogType === 'string' && ogType ? ogType : 'website' %>" />
+    <meta property="og:site_name" content="<%= resolvedSiteName %>" />
+    <meta property="og:title" content="<%= title %>" />
+    <meta property="og:description" content="<%= resolvedDescription %>" />
+    <meta property="og:image" content="<%= resolvedBrandImage %>" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<%= title %>" />
+    <meta name="twitter:description" content="<%= resolvedDescription %>" />
+    <meta name="twitter:image" content="<%= resolvedBrandImage %>" />
+    <link rel="icon" type="image/png" href="<%= resolvedBrandImage %>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/tokens.css" />
+    <link rel="stylesheet" href="/static/css/reset.css" />
+    <link rel="stylesheet" href="/static/css/typography.css" />
+    <% if (resolvedCssScope === 'landing') { %>
+      <link rel="stylesheet" href="/static/css/landing.css" />
+    <% } else if (resolvedCssScope === 'editor') { %>
+      <link rel="stylesheet" href="/static/css/layout.css" />
+      <link rel="stylesheet" href="/static/css/components/scrollbars.css" />
+      <link rel="stylesheet" href="/static/css/components/icons.css" />
+      <link rel="stylesheet" href="/static/css/components/buttons.css" />
+      <link rel="stylesheet" href="/static/css/components/inputs.css" />
+      <link rel="stylesheet" href="/static/css/components/dropdowns.css" />
+      <link rel="stylesheet" href="/static/css/components/menus.css" />
+      <link rel="stylesheet" href="/static/css/components/tabs.css" />
+      <link rel="stylesheet" href="/static/css/components/tooltips.css" />
+      <link rel="stylesheet" href="/static/css/components/panels.css" />
+      <link rel="stylesheet" href="/static/css/components/checkboxes.css" />
+      <link rel="stylesheet" href="/static/css/components/color-picker.css" />
+      <link rel="stylesheet" href="/static/css/editor.css" />
+      <link rel="stylesheet" href="/static/css/developer-mode.css" />
+      <link rel="stylesheet" href="/static/css/share-player.css" />
+      <link rel="stylesheet" href="/static/css/site.css" />
+      <link rel="stylesheet" href="/static/css/utilities.css" />
+    <% } else if (resolvedCssScope === 'player') { %>
+      <link rel="stylesheet" href="/static/css/layout.css" />
+      <link rel="stylesheet" href="/static/css/components/scrollbars.css" />
+      <link rel="stylesheet" href="/static/css/components/icons.css" />
+      <link rel="stylesheet" href="/static/css/components/buttons.css" />
+      <link rel="stylesheet" href="/static/css/components/dropdowns.css" />
+      <link rel="stylesheet" href="/static/css/components/menus.css" />
+      <link rel="stylesheet" href="/static/css/components/tooltips.css" />
+      <link rel="stylesheet" href="/static/css/share-player.css" />
+      <link rel="stylesheet" href="/static/css/utilities.css" />
+    <% } else if (resolvedCssScope === 'share') { %>
+      <link rel="stylesheet" href="/static/css/layout.css" />
+      <link rel="stylesheet" href="/static/css/components/scrollbars.css" />
+      <link rel="stylesheet" href="/static/css/components/icons.css" />
+      <link rel="stylesheet" href="/static/css/components/buttons.css" />
+      <link rel="stylesheet" href="/static/css/components/inputs.css" />
+      <link rel="stylesheet" href="/static/css/components/dropdowns.css" />
+      <link rel="stylesheet" href="/static/css/components/menus.css" />
+      <link rel="stylesheet" href="/static/css/components/tooltips.css" />
+      <link rel="stylesheet" href="/static/css/share-player.css" />
+      <link rel="stylesheet" href="/static/css/site.css" />
+      <link rel="stylesheet" href="/static/css/utilities.css" />
+    <% } else { %>
+      <link rel="stylesheet" href="/static/css/components/scrollbars.css" />
+      <link rel="stylesheet" href="/static/css/components/icons.css" />
+      <link rel="stylesheet" href="/static/css/components/buttons.css" />
+      <link rel="stylesheet" href="/static/css/components/inputs.css" />
+      <link rel="stylesheet" href="/static/css/components/dropdowns.css" />
+      <link rel="stylesheet" href="/static/css/components/menus.css" />
+      <link rel="stylesheet" href="/static/css/components/tabs.css" />
+      <link rel="stylesheet" href="/static/css/components/tooltips.css" />
+      <link rel="stylesheet" href="/static/css/components/checkboxes.css" />
+      <link rel="stylesheet" href="/static/css/site.css" />
+      <link rel="stylesheet" href="/static/css/utilities.css" />
+    <% } %>
+    <% if (isLandingPage && typeof structuredDataJson === 'string' && structuredDataJson) { %>
+      <script type="application/ld+json"><%- structuredDataJson %></script>
+    <% } %>
+    <% if (isLandingPage) { %>
+      <script type="module" src="/static/js/pages/landing.js"></script>
+    <% } else if (typeof allowLandingFragments === 'undefined' || !allowLandingFragments) { %>
+      <script type="module" src="/static/js/core/urlCleanup.js"></script>
+      <script type="module" src="/static/js/core/dropdownBootstrap.js"></script>
+    <% } %>
+  </head>
+  <body>

@@ -1,0 +1,24 @@
+<%
+  const btnClass = typeof className !== 'undefined' ? className : 'icon-btn';
+  const isActive = typeof active !== 'undefined' && active;
+  const isDisabled = typeof disabled !== 'undefined' && disabled;
+  const icoSize = typeof iconSize !== 'undefined' ? iconSize : '';
+  const tip = typeof tooltip !== 'undefined' ? tooltip : '';
+  const keyHint = typeof shortcut !== 'undefined' ? shortcut : '';
+  const tipPos = typeof tooltipPlacement !== 'undefined' ? tooltipPlacement : '';
+  const toolName = typeof tool !== 'undefined' ? tool : '';
+  const actionName = typeof action !== 'undefined' ? action : '';
+%>
+<button
+  type="button"
+  class="<%= btnClass %> <%= isActive ? 'is-active' : '' %>"
+  <% if (toolName) { %>data-tool="<%= toolName %>" aria-pressed="<%= isActive ? 'true' : 'false' %>"<% } %>
+  <% if (actionName) { %>data-action="<%= actionName %>"<% } %>
+  <% if (tip) { %>data-tooltip="<%= tip %>"<% } %>
+  <% if (keyHint) { %>data-shortcut="<%= keyHint %>"<% } %>
+  <% if (tipPos) { %>data-tooltip-placement="<%= tipPos %>"<% } %>
+  <% if (isDisabled) { %>disabled aria-disabled="true"<% } %>
+  aria-label="<%= ariaLabel %>"
+>
+  <svg class="icon <%= icoSize %>"><use href="#<%= icon %>" /></svg>
+</button>

@@ -1,0 +1,52 @@
+<div class="graphics-prop-stack">
+  <div class="graphics-group-block">
+    <span class="prop-row-label">Boolean</span>
+    <div class="prop-bool-row" role="group" aria-label="Boolean operations">
+      <button type="button" class="prop-icon-action-btn" data-boolean-op="UNION" data-tooltip="Union selection" aria-label="Union" disabled>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-bool-union" /></svg>
+      </button>
+      <button type="button" class="prop-icon-action-btn" data-boolean-op="SUBTRACT" data-tooltip="Subtract top shapes from bottom" aria-label="Subtract" disabled>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-bool-subtract" /></svg>
+      </button>
+      <button type="button" class="prop-icon-action-btn" data-boolean-op="INTERSECT" data-tooltip="Intersect selection" aria-label="Intersect" disabled>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-bool-intersect" /></svg>
+      </button>
+      <button type="button" class="prop-icon-action-btn" data-boolean-op="EXCLUDE" data-tooltip="Exclude overlapping areas" aria-label="Exclude" disabled>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-bool-exclude" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="graphics-btn-row">
+    <button type="button" class="prop-action-btn flex-1" data-action="toggle-mask" disabled>
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-mask" /></svg>
+      <span data-mask-btn-label>Use as mask</span>
+    </button>
+  </div>
+
+  <div class="graphics-btn-row">
+    <button type="button" class="prop-action-btn flex-1" data-action="toggle-vector-edit" disabled>
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-vector" /></svg>
+      <span data-vector-edit-label>Edit path</span>
+    </button>
+    <button type="button" class="prop-action-btn flex-1" data-action="convert-to-vector" disabled>
+      <span>To vector</span>
+    </button>
+  </div>
+
+  <div class="vector-anchor-panel" data-vector-anchor-panel hidden>
+    <div class="prop-row-split">
+      <span class="prop-row-label">Anchor</span>
+      <span class="prop-helper-note" data-anchor-status>Click an anchor</span>
+    </div>
+    <div class="prop-segmented prop-segmented-3" role="group" aria-label="Anchor point type">
+      <button type="button" class="prop-seg-btn" data-anchor-type="CORNER" disabled>Corner</button>
+      <button type="button" class="prop-seg-btn" data-anchor-type="SMOOTH" disabled>Smooth</button>
+      <button type="button" class="prop-seg-btn" data-anchor-type="SYMMETRIC" disabled>Mirror</button>
+    </div>
+    <div class="graphics-btn-row">
+      <button type="button" class="prop-action-btn flex-1" data-action="toggle-path-closed" disabled>Close path</button>
+      <button type="button" class="prop-action-btn prop-action-danger flex-1" data-action="delete-anchor" disabled>Delete pt</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<main class="hf-fig-canvas-viewport" data-component="canvas-viewport" data-active-tool="move">
+  <canvas
+    class="hf-canvas-surface"
+    data-canvas-surface
+    aria-label="HF Frame design canvas"
+  ></canvas>
+
+  <div class="canvas-ruler-corner" aria-hidden="true"></div>
+  <div class="canvas-ruler-h" data-canvas-ruler="horizontal" aria-hidden="true"></div>
+  <div class="canvas-ruler-v" data-canvas-ruler="vertical" aria-hidden="true"></div>
+
+  <div class="selection-members-layer" data-selection-members aria-hidden="true"></div>
+
+  <div class="selection-overlay" data-selection-box hidden>
+    <span class="selection-rotate-stem" aria-hidden="true"></span>
+    <button type="button" class="selection-rotate-handle" data-rotate-handle aria-label="Rotate selection"></button>
+    <button type="button" class="selection-handle nw" data-resize-handle="nw" aria-label="Resize northwest"></button>
+    <button type="button" class="selection-handle n" data-resize-handle="n" aria-label="Resize north"></button>
+    <button type="button" class="selection-handle ne" data-resize-handle="ne" aria-label="Resize northeast"></button>
+    <button type="button" class="selection-handle e" data-resize-handle="e" aria-label="Resize east"></button>
+    <button type="button" class="selection-handle se" data-resize-handle="se" aria-label="Resize southeast"></button>
+    <button type="button" class="selection-handle s" data-resize-handle="s" aria-label="Resize south"></button>
+    <button type="button" class="selection-handle sw" data-resize-handle="sw" aria-label="Resize southwest"></button>
+    <button type="button" class="selection-handle w" data-resize-handle="w" aria-label="Resize west"></button>
+  </div>
+
+  <div class="selection-labels-layer" data-selection-labels hidden aria-hidden="true">
+    <span class="selection-layer-label" data-selection-layer-label hidden></span>
+    <span class="selection-size-badge" data-selection-size hidden>184 × 48</span>
+  </div>
+
+  <div class="selection-endpoints-layer" data-selection-endpoints hidden>
+    <button
+      type="button"
+      class="selection-endpoint-handle is-start"
+      data-endpoint-handle="start"
+      aria-label="Move line start point"
+    ></button>
+    <button
+      type="button"
+      class="selection-endpoint-handle is-end"
+      data-endpoint-handle="end"
+      aria-label="Move line end point"
+    ></button>
+  </div>
+
+  <svg class="canvas-smart-guides-overlay" data-smart-guides-overlay preserveAspectRatio="none" aria-hidden="true" hidden></svg>
+  <svg class="canvas-vector-overlay" data-vector-overlay aria-hidden="true"></svg>
+  <svg class="canvas-prototype-overlay" data-prototype-overlay aria-hidden="true" hidden></svg>
+  <div class="prototype-flow-badges" data-prototype-flow-badges aria-hidden="true" hidden></div>
+  <svg class="canvas-dev-measurements-overlay" data-dev-measurements-overlay preserveAspectRatio="none" aria-hidden="true" hidden></svg>
+  <div class="dev-viewport-guide" data-dev-viewport-guide aria-hidden="true" hidden><span class="dev-viewport-guide-label" data-dev-viewport-guide-label></span></div>
+
+  <div class="selection-marquee-box" data-marquee-box hidden aria-hidden="true"></div>
+  <div class="image-crop-overlay" data-image-crop-overlay hidden aria-label="Image crop editor"></div>
+
+  <div
+    class="text-editor-overlay"
+    data-text-editor-overlay
+    hidden
+    aria-label="Inline text editor"
+  >
+    <div
+      class="text-editor-backdrop"
+      data-text-editor-backdrop
+      aria-hidden="true"
+    ></div>
+    <textarea
+      class="text-editor-input"
+      data-text-editor-input
+      rows="1"
+      spellcheck="false"
+      aria-label="Edit text content"
+    ></textarea>
+  </div>
+
+  <%- include('./bottom-toolbar', { toolGroups, toolbarGroups }) %>
+
+  <div class="canvas-quick-zoom" aria-label="Viewport zoom controls">
+    <button type="button" class="quick-zoom-btn" data-menu-action="zoom-out" data-tooltip="Zoom out" data-tooltip-placement="top">-</button>
+    <button type="button" class="quick-zoom-btn" data-zoom-preset="fit" data-tooltip="Zoom to fit" data-shortcut="Shift+1" data-tooltip-placement="top" data-field="zoom-percent">52%</button>
+    <button type="button" class="quick-zoom-btn" data-menu-action="zoom-in" data-tooltip="Zoom in" data-tooltip-placement="top">+</button>
+  </div>
+</main>
